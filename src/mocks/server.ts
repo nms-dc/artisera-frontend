@@ -268,7 +268,7 @@ const interactionText = (kind: string, method: string, notes?: string, moveTo?: 
   const reason = remark?.trim();
   let text = `${kind} via ${method}`;
   if (note) text += `: ${note}`;
-  if (moveTo) text += ` · moved to ${moveTo}${reason ? `: ${reason}` : ''}`;
+  if (moveTo) text += ` Â· moved to ${moveTo}${reason ? `: ${reason}` : ''}`;
   return note || moveTo ? text : `${text}.`;
 };
 const actOut = (a: (typeof activities)[number]) => ({
@@ -573,7 +573,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     if (rmId) addActivity({ inquiryId: rec.id, kind: 'Assigned', text: `Assigned to ${nameOf(rmId)} (${priority}).`, byId: u.id });
     if (!isAdmin(u)) notify(adminIds(), u.id, 'NEW_INQUIRY', 'New inquiry created', `${rec.code} for ${cust.name} was created by ${u.name}.`, { inquiryId: rec.id });
     else if (rmId)
-      notify([rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${rec.code} (${cust.name}) is assigned to you — ${priority} priority.`, {
+      notify([rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${rec.code} (${cust.name}) is assigned to you â€” ${priority} priority.`, {
         inquiryId: rec.id,
         tab: 'touchbase',
       });
@@ -597,7 +597,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
       i.rmId = rmUser.id;
       i.assignedOn = nowIso();
       addActivity({ inquiryId: i.id, kind: prev ? 'Reassigned' : 'Assigned', text: `Assigned to ${rmUser.name} (${i.priority}).`, byId: u.id });
-      notify([i.rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${i.code} is assigned to you — ${i.priority} priority.`, { inquiryId: i.id, tab: tabOfStatus(i.status) });
+      notify([i.rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${i.code} is assigned to you â€” ${i.priority} priority.`, { inquiryId: i.id, tab: tabOfStatus(i.status) });
       if (prev && prev !== i.rmId) notify([prev], u.id, 'INQUIRY_REASSIGNED', 'Inquiry reassigned', `${i.code} was moved to ${rmUser.name}.`, { inquiryId: i.id });
     }
     i.updatedAt = nowIso();
@@ -626,7 +626,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     i.assignedOn = nowIso();
     i.updatedAt = nowIso();
     addActivity({ inquiryId: i.id, kind: prev ? 'Reassigned' : 'Assigned', text: `Assigned to ${rmUser.name} (${i.priority}).`, byId: u.id });
-    notify([i.rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${i.code} is assigned to you — ${i.priority} priority.`, { inquiryId: i.id, tab: tabOfStatus(i.status) });
+    notify([i.rmId], u.id, 'INQUIRY_ASSIGNED', 'New inquiry assigned', `${i.code} is assigned to you â€” ${i.priority} priority.`, { inquiryId: i.id, tab: tabOfStatus(i.status) });
     if (prev && prev !== i.rmId) notify([prev], u.id, 'INQUIRY_REASSIGNED', 'Inquiry reassigned', `${i.code} was moved to ${rmUser.name}.`, { inquiryId: i.id });
     return serInquiry(i);
   }
@@ -695,7 +695,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     needFields(data, ['nextFollowUp']);
     const i = ownInquiry(u, p.id);
     if (i.status !== 'Touchbase Follow-up' && i.status !== 'Active Conversations') fail(409, 'Only Touchbase Follow-up or Active Conversations inquiries can be snoozed.');
-    if (isBefore(parseISO(data.nextFollowUp), startOfDay(new Date()))) fail(400, { nextFollowUp: ['Choose a date in the future.'] });
+    if (isBefore(parseISO(data.nextFollowUp), startOfDay(new Date()))) fail(400, { nextFollowUp: ['Choose a date today or later.'] });
     i.nextFollowUp = data.nextFollowUp;
     i.updatedAt = nowIso();
     addActivity({ inquiryId: i.id, kind: 'Snooze', text: `Follow-up snoozed to ${format(parseISO(data.nextFollowUp), 'dd-MMM-yyyy')}.`, nextFollowUp: i.nextFollowUp, byId: u.id });

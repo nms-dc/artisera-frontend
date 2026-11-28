@@ -13,6 +13,7 @@ import TextField from '@mui/material/TextField';
 import CircularProgress from '@mui/material/CircularProgress';
 import { useSnackbar } from 'notistack';
 import { PageHeader, Panel, FieldLabel, LabeledSelect } from '@/core/ui/common';
+import { ComboField } from '@/core/ui/ComboField';
 import { handleSubmitError } from '@/core/ui/forms';
 import Iconify from '@/core/ui/Iconify';
 import { tokens } from '@/core/theme/palette';
@@ -20,6 +21,7 @@ import { useCreateCustomerMutation, useGetCustomerQuery, useUpdateCustomerMutati
 import { useRms } from '@/features/users/api';
 import { changedFields } from '@/lib/diff';
 import { SOURCES } from '@/lib/constants';
+import { INDIAN_STATES, citiesOfState, normalizeState, stateOfCity } from '@/lib/indiaLocations';
 import type { CustomerInput, Customer, CustomerTypeInput } from '@/lib/types';
 
 const schema = Yup.object({
@@ -30,6 +32,10 @@ const schema = Yup.object({
   email: Yup.string().email('Invalid email').required('Required'),
   location: Yup.string().required('City is required'),
   state: Yup.string().required('State is required'),
+  pin: Yup.string().when('country', {
+    is: (country?: string) => (country ?? '').trim().toLowerCase() === 'india',
+    then: (s) => s.matches(/^(\d{6})?$/, 'Enter a valid 6-digit PIN code'),
+  }),
   source: Yup.string().required(),
 });
 const o = (xs: string[]) => xs.map((x) => ({ value: x, label: x }));
@@ -113,6 +119,33 @@ export default function CustomerForm({ id }: { id: string }) {
       />
     </FieldLabel>
   );
+  const isIndia = f.values.country.trim().toLowerCase() === 'india';
+  const combo = (k: 'location' | 'state', label: string, options: readonly string[], extra: { freeSolo: boolean; onPick?: (v: string) => void }) => {
+    const shown = Boolean(f.errors[k] && (f.touched[k] || f.submitCount));
+    return (
+      <ComboField
+        label={label}
+        required
+        name={k}
+        value={f.values[k]}
+        options={options}
+        onChange={(v) => f.setFieldValue(k, v)}
+        onBlur={() => f.setFieldTouched(k)}
+        error={shown}
+        helperText={shown ? (f.errors[k] as string) : undefined}
+        {...extra}
+      />
+    );
+  };
+  // State comes first: picking a city fills a still-empty state, and changing the state clears a city that belongs to another one.
+  const pickCity = (city: string) => {
+    const st = stateOfCity(city);
+    if (st && !f.values.state) f.setFieldValue('state', st);
+  };
+  const pickState = (state: string) => {
+    const cityState = stateOfCity(f.values.location);
+    if (cityState && cityState !== normalizeState(state)) f.setFieldValue('location', '');
+  };
   const s = (k: keyof typeof f.values, label: string, options: { value: string; label: string }[], req = false) => (
     <LabeledSelect label={label} required={req} value={String(f.values[k])} onChange={(v) => f.setFieldValue(k, v)} options={options} />
   );
@@ -181,10 +214,10 @@ export default function CustomerForm({ id }: { id: string }) {
               {t('address2', 'Address Line 2')}
             </Grid>
             <Grid item xs={12} md={2}>
-              {t('location', 'City', true)}
+              {combo('state', 'State', INDIAN_STATES, { freeSolo: !isIndia, onPick: pickState })}
             </Grid>
             <Grid item xs={12} md={2}>
-              {t('state', 'State', true)}
+              {combo('location', 'City', citiesOfState(f.values.state), { freeSolo: true, onPick: pickCity })}
             </Grid>
             <Grid item xs={12} md={2}>
               {t('pin', 'PIN Code')}

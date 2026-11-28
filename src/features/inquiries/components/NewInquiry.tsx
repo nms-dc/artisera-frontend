@@ -16,6 +16,8 @@ import Avatar from '@mui/material/Avatar';
 import { useSnackbar } from 'notistack';
 import { PageHeader, FieldLabel, LabeledSelect, SearchBox, Pill, RepeatTag, useDebounced } from '@/core/ui/common';
 import { fDate, initials } from '@/lib/formatters';
+import { INDIAN_CITIES } from '@/lib/indiaLocations';
+import { ComboField } from '@/core/ui/ComboField';
 import AmountField from '@/core/ui/AmountField';
 import { handleSubmitError } from '@/core/ui/forms';
 import Iconify from '@/core/ui/Iconify';
@@ -302,9 +304,7 @@ export default function NewInquiry() {
                   </FieldLabel>
                 </Grid>
                 <Grid item xs={12} md={4}>
-                  <FieldLabel label="Location / City">
-                    <TextField value={nc.location} onChange={(e) => setNc({ ...nc, location: e.target.value })} />
-                  </FieldLabel>
+                  <ComboField label="Location / City" freeSolo options={INDIAN_CITIES} value={nc.location} onChange={(location) => setNc((c) => ({ ...c, location }))} />
                 </Grid>
                 <Grid item xs={12} md={4}>
                   <LabeledSelect

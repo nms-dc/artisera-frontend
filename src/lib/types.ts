@@ -123,7 +123,7 @@ export type InquiryListParams = {
   customerId?: string;
   priority?: Priority;
   source?: Source;
-  /** Value band: under ₹1 lakh, ₹1–5 lakh, above ₹5 lakh. */
+  /** Value band: under â‚¹1 lakh, â‚¹1â€“5 lakh, above â‚¹5 lakh. */
   valueBand?: 'lt1' | '1to5' | 'gt5';
   status?: InquiryStatus;
   dateRange?: 'today' | '7' | '30';
@@ -176,6 +176,7 @@ export type AdminDashboard = {
     pipelineValue: number;
     revenue: number;
   }[];
+  incomingConsignments?: IncomingConsignments;
 };
 export type RmDashboard = {
   kpis: {
@@ -187,6 +188,7 @@ export type RmDashboard = {
     pipeline: { count: number; value: number };
     lost: { count: number; value: number };
   };
+  incomingConsignments?: IncomingConsignments;
 };
 export type ReportFilters = { from?: string; to?: string; rmId?: string; categoryId?: string; subcategoryId?: string; status?: InquiryStatus };
 export type InquirySummaryReport = {
@@ -415,9 +417,22 @@ export type OrderListParams = GalleryListParams & { status?: OrderStatus };
 export type ShipmentListParams = GalleryListParams & { courier?: Courier; status?: ShipmentStatus };
 
 export type AttentionSale = { id: string; saleNumber: string; customerName: string; saleDate: string; totalValue: number; emailConfirmed: boolean; pendingWith: SalePendingWith };
+/** A product still with the artist or on commission, and the day it is expected to be ready. */
+export type IncomingConsignment = {
+  id: string;
+  productName: string;
+  artistName: string | null;
+  productStatus: ProductStatus;
+  readyDate: string;
+  saleId: string;
+  saleNumber: string;
+  customerName: string;
+};
+export type IncomingConsignments = { count: number; results: IncomingConsignment[] };
 export type GalleryDashboard = {
   cards: { preparation: number; packingDispatch: number; shipped: number; delivered: number; certificatesPending: number };
   attentionOrders: { count: number; results: OrderRow[] };
   attentionSales: { count: number; results: AttentionSale[] };
+  incomingConsignments?: IncomingConsignments;
 };
 export type LogEntry = { id: string; title: string; text: string; by: UserSummary; at: string };
