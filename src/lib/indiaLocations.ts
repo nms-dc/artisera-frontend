@@ -1,34 +1,34 @@
 /** Cities most often entered, grouped by state. Any other city can still be typed in. */
 const CITIES_BY_STATE: Record<string, string[]> = {
   'Andaman and Nicobar Islands': ['Port Blair'],
-  'Andhra Pradesh': ['Guntur', 'Kakinada', 'Kurnool', 'Nellore', 'Rajahmundry', 'Tirupati', 'Vijayawada', 'Visakhapatnam'],
+  'Andhra Pradesh': ['Guntur', 'Kakinada', 'Kurnool', 'Nellore', 'Rajahmundry', 'Tirupati', 'Vijayawada', 'Visakhapatnam', 'Vizianagaram'],
   'Arunachal Pradesh': ['Itanagar'],
-  Assam: ['Dibrugarh', 'Guwahati', 'Jorhat', 'Silchar'],
+  Assam: ['Dibrugarh', 'Guwahati', 'Jorhat', 'Silchar', 'Tezpur'],
   Bihar: ['Bhagalpur', 'Gaya', 'Muzaffarpur', 'Patna'],
   Chandigarh: ['Chandigarh'],
   Chhattisgarh: ['Bhilai', 'Bilaspur', 'Raipur'],
   'Dadra and Nagar Haveli and Daman and Diu': ['Daman', 'Silvassa'],
   Delhi: ['Delhi', 'New Delhi'],
-  Goa: ['Margao', 'Panaji', 'Vasco da Gama'],
-  Gujarat: ['Ahmedabad', 'Bhavnagar', 'Gandhinagar', 'Jamnagar', 'Rajkot', 'Surat', 'Vadodara'],
-  Haryana: ['Faridabad', 'Gurugram', 'Hisar', 'Karnal', 'Panipat', 'Rohtak'],
-  'Himachal Pradesh': ['Dharamshala', 'Shimla'],
+  Goa: ['Goa', 'Margao', 'Panaji', 'Porvorim', 'Vasco da Gama'],
+  Gujarat: ['Ahmedabad', 'Bardoli', 'Bhavnagar', 'Gandhinagar', 'Gondal', 'Jamnagar', 'Rajkot', 'Surat', 'Vadodara', 'Valsad'],
+  Haryana: ['Faridabad', 'Gurugram', 'Hisar', 'Karnal', 'Palwal', 'Panchkula', 'Panipat', 'Rohtak'],
+  'Himachal Pradesh': ['Dharamshala', 'Shimla', 'Solan'],
   'Jammu and Kashmir': ['Jammu', 'Srinagar'],
   Jharkhand: ['Bokaro', 'Dhanbad', 'Jamshedpur', 'Ranchi'],
   Karnataka: ['Ballari', 'Belagavi', 'Bengaluru', 'Davanagere', 'Hubballi', 'Mangaluru', 'Mysuru', 'Shivamogga'],
-  Kerala: ['Alappuzha', 'Kannur', 'Kochi', 'Kollam', 'Kozhikode', 'Thiruvananthapuram', 'Thrissur'],
+  Kerala: ['Alappuzha', 'Ernakulam', 'Kannur', 'Kochi', 'Kollam', 'Kottayam', 'Kozhikode', 'Shoranur', 'Thiruvananthapuram', 'Thrissur'],
   Ladakh: ['Leh'],
   Lakshadweep: ['Kavaratti'],
-  'Madhya Pradesh': ['Bhopal', 'Gwalior', 'Indore', 'Jabalpur', 'Ujjain'],
-  Maharashtra: ['Amravati', 'Aurangabad', 'Kolhapur', 'Mumbai', 'Nagpur', 'Nashik', 'Navi Mumbai', 'Pune', 'Solapur', 'Thane'],
+  'Madhya Pradesh': ['Bhopal', 'Gwalior', 'Indore', 'Jabalpur', 'Shahdol', 'Ujjain'],
+  Maharashtra: ['Akola', 'Amravati', 'Aurangabad', 'Baramati', 'Jalna', 'Kolhapur', 'Mumbai', 'Nagpur', 'Nashik', 'Navi Mumbai', 'Pune', 'Ratnagiri', 'Sangli', 'Solapur', 'Thane'],
   Manipur: ['Imphal'],
   Meghalaya: ['Shillong'],
   Mizoram: ['Aizawl'],
   Nagaland: ['Kohima'],
   Odisha: ['Bhubaneswar', 'Cuttack', 'Puri', 'Rourkela'],
   Puducherry: ['Puducherry'],
-  Punjab: ['Amritsar', 'Jalandhar', 'Ludhiana', 'Patiala'],
-  Rajasthan: ['Ajmer', 'Bikaner', 'Jaipur', 'Jodhpur', 'Kota', 'Udaipur'],
+  Punjab: ['Amritsar', 'Jalandhar', 'Ludhiana', 'Mohali', 'Patiala'],
+  Rajasthan: ['Ajmer', 'Bikaner', 'Jaipur', 'Jodhpur', 'Kota', 'Mount Abu', 'Udaipur'],
   Sikkim: ['Gangtok'],
   'Tamil Nadu': [
     'Chennai',
@@ -42,6 +42,7 @@ const CITIES_BY_STATE: Record<string, string[]> = {
     'Krishnagiri',
     'Madurai',
     'Nagercoil',
+    'Pollachi',
     'Salem',
     'Thanjavur',
     'Thoothukudi',
@@ -49,12 +50,28 @@ const CITIES_BY_STATE: Record<string, string[]> = {
     'Tirunelveli',
     'Tiruppur',
     'Vellore',
+    'Villupuram',
   ],
-  Telangana: ['Hyderabad', 'Karimnagar', 'Nizamabad', 'Warangal'],
+  Telangana: ['Hyderabad', 'Karimnagar', 'Nizamabad', 'Secunderabad', 'Warangal'],
   Tripura: ['Agartala'],
-  'Uttar Pradesh': ['Agra', 'Aligarh', 'Bareilly', 'Ghaziabad', 'Gorakhpur', 'Kanpur', 'Lucknow', 'Meerut', 'Moradabad', 'Noida', 'Prayagraj', 'Varanasi'],
-  Uttarakhand: ['Dehradun', 'Haldwani', 'Haridwar'],
-  'West Bengal': ['Asansol', 'Durgapur', 'Howrah', 'Kolkata', 'Siliguri'],
+  'Uttar Pradesh': [
+    'Agra',
+    'Aligarh',
+    'Bareilly',
+    'Ghaziabad',
+    'Gorakhpur',
+    'Greater Noida',
+    'Kanpur',
+    'Lucknow',
+    'Meerut',
+    'Moradabad',
+    'Noida',
+    'Prayagraj',
+    'Unnao',
+    'Varanasi',
+  ],
+  Uttarakhand: ['Dehradun', 'Haldwani', 'Haridwar', 'Kashipur'],
+  'West Bengal': ['Asansol', 'Durgapur', 'Haldia', 'Howrah', 'Kolkata', 'Siliguri'],
 };
 
 /** Short codes people (and older records) use for a state. */
@@ -116,8 +133,49 @@ export const citiesOfState = (state: string): string[] => {
   return name ? CITIES_BY_STATE[name] : INDIAN_CITIES;
 };
 
-/** State of a known city (matched ignoring case), or undefined for a city that is not in the list. */
+/** Other spellings and former names people type (and the client data uses) for a listed city. Keys are lower case. */
+const CITY_ALIASES: Record<string, string> = {
+  bangalore: 'Bengaluru',
+  banaras: 'Varanasi',
+  baroda: 'Vadodara',
+  belgaum: 'Belagavi',
+  benares: 'Varanasi',
+  bhubaneshwar: 'Bhubaneswar',
+  bombay: 'Mumbai',
+  calcutta: 'Kolkata',
+  calicut: 'Kozhikode',
+  cochin: 'Kochi',
+  gurgaon: 'Gurugram',
+  hubli: 'Hubballi',
+  kohlapur: 'Kolhapur',
+  madras: 'Chennai',
+  mangalore: 'Mangaluru',
+  mysore: 'Mysuru',
+  nasik: 'Nashik',
+  allahabad: 'Prayagraj',
+  panjim: 'Panaji',
+  pondicherry: 'Puducherry',
+  poona: 'Pune',
+  tiruchirapalli: 'Tiruchirappalli',
+  trichy: 'Tiruchirappalli',
+  trivandrum: 'Thiruvananthapuram',
+  tuticorin: 'Thoothukudi',
+  vijaywada: 'Vijayawada',
+  vishakhapatnam: 'Visakhapatnam',
+  vizag: 'Visakhapatnam',
+};
+
+/** The listed name of a city typed under its current or an older spelling, or undefined when it is not in the list. */
+export const canonicalCity = (value: string): string | undefined => {
+  const v = value.trim().toLowerCase();
+  return INDIAN_CITIES.find((c) => c.toLowerCase() === v) ?? CITY_ALIASES[v];
+};
+
+/** Other names of a listed city, so typing "Bangalore" finds Bengaluru. */
+export const cityAliasesOf = (city: string): string[] => Object.keys(CITY_ALIASES).filter((a) => CITY_ALIASES[a] === city);
+
+/** State of a known city (any spelling in the list above), or undefined for a city that is not in the list. */
 export const stateOfCity = (city: string): string | undefined => {
-  const c = city.trim().toLowerCase();
-  return INDIAN_STATES.find((s) => CITIES_BY_STATE[s].some((x) => x.toLowerCase() === c));
+  const name = canonicalCity(city);
+  return name ? INDIAN_STATES.find((s) => CITIES_BY_STATE[s].includes(name)) : undefined;
 };

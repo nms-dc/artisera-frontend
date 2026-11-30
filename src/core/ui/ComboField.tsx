@@ -13,6 +13,8 @@ type Props = {
   /** Called only when an option is picked from the list (not while typing). */
   onPick?: (value: string) => void;
   onBlur?: () => void;
+  /** Other names of an option that should find it too (for example "Bangalore" finds Bengaluru). */
+  aliasesOf?: (option: string) => string[];
   /** Allow a value that is not in the list. */
   freeSolo?: boolean;
   required?: boolean;
@@ -25,13 +27,15 @@ type Props = {
 const MAX_OPTIONS = 50;
 
 /** Type-ahead dropdown: names starting with the typed text come first, then names that contain it. */
-export function ComboField({ label, value, options, onChange, onPick, onBlur, freeSolo, required, error, helperText, name, placeholder }: Props) {
+export function ComboField({ label, value, options, onChange, onPick, onBlur, aliasesOf, freeSolo, required, error, helperText, name, placeholder }: Props) {
   const list = !freeSolo && value && !options.includes(value) ? [value, ...options] : options;
   const filter = (opts: readonly string[], { inputValue }: { inputValue: string }) => {
     const q = inputValue.trim().toLowerCase();
     if (!q) return opts.slice(0, MAX_OPTIONS);
-    const hits = opts.filter((o) => o.toLowerCase().includes(q));
-    return [...hits.filter((o) => o.toLowerCase().startsWith(q)), ...hits.filter((o) => !o.toLowerCase().startsWith(q))].slice(0, MAX_OPTIONS);
+    const names = (o: string) => [o, ...(aliasesOf?.(o) ?? [])].map((n) => n.toLowerCase());
+    const hits = opts.filter((o) => names(o).some((n) => n.includes(q)));
+    const starts = (o: string) => names(o).some((n) => n.startsWith(q));
+    return [...hits.filter(starts), ...hits.filter((o) => !starts(o))].slice(0, MAX_OPTIONS);
   };
 
   return (

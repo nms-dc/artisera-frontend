@@ -21,7 +21,7 @@ import { useCreateCustomerMutation, useGetCustomerQuery, useUpdateCustomerMutati
 import { useRms } from '@/features/users/api';
 import { changedFields } from '@/lib/diff';
 import { SOURCES } from '@/lib/constants';
-import { INDIAN_STATES, citiesOfState, normalizeState, stateOfCity } from '@/lib/indiaLocations';
+import { INDIAN_STATES, cityAliasesOf, citiesOfState, normalizeState, stateOfCity } from '@/lib/indiaLocations';
 import type { CustomerInput, Customer, CustomerTypeInput } from '@/lib/types';
 
 const schema = Yup.object({
@@ -120,7 +120,12 @@ export default function CustomerForm({ id }: { id: string }) {
     </FieldLabel>
   );
   const isIndia = f.values.country.trim().toLowerCase() === 'india';
-  const combo = (k: 'location' | 'state', label: string, options: readonly string[], extra: { freeSolo: boolean; onPick?: (v: string) => void }) => {
+  const combo = (
+    k: 'location' | 'state',
+    label: string,
+    options: readonly string[],
+    extra: { freeSolo: boolean; onPick?: (v: string) => void; aliasesOf?: (option: string) => string[] },
+  ) => {
     const shown = Boolean(f.errors[k] && (f.touched[k] || f.submitCount));
     return (
       <ComboField
@@ -217,7 +222,7 @@ export default function CustomerForm({ id }: { id: string }) {
               {combo('state', 'State', INDIAN_STATES, { freeSolo: !isIndia, onPick: pickState })}
             </Grid>
             <Grid item xs={12} md={2}>
-              {combo('location', 'City', citiesOfState(f.values.state), { freeSolo: true, onPick: pickCity })}
+              {combo('location', 'City', citiesOfState(f.values.state), { freeSolo: true, onPick: pickCity, aliasesOf: cityAliasesOf })}
             </Grid>
             <Grid item xs={12} md={2}>
               {t('pin', 'PIN Code')}
