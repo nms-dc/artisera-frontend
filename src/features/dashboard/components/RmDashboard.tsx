@@ -1,4 +1,4 @@
-'use client';
++'use client';
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,6 +23,7 @@ import { tokens } from '@/core/theme/palette';
 import { fDateTime, fINR, fNum } from '@/lib/formatters';
 import { useAuth } from '@/core/auth/useAuth';
 import { useGetRmDashboardQuery } from '../api';
+import { IncomingConsignmentsPanel, nextConsignmentLabel } from './IncomingConsignmentsPanel';
 import { useGetInquiriesQuery } from '@/features/inquiries/api';
 import { useRms } from '@/features/users/api';
 import { RANGES } from './AdminDashboard';
@@ -106,6 +107,13 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
         <KpiCard href="/inquiries?tab=won&highlight=list" label="Won" value={k?.won.count ?? 0} sub={`Value: ${fINR(k?.won.value)}`} icon="mdi:trophy-outline" tone="green" />
         <KpiCard label="In Pipeline" value={k?.pipeline.count ?? 0} sub={`Value: ${fINR(k?.pipeline.value)}`} icon="mdi:chart-timeline-variant" tone="purple" />
         <KpiCard
+          label="Incoming Consignments"
+          value={data?.incomingConsignments?.count ?? 0}
+          sub={nextConsignmentLabel(data?.incomingConsignments)}
+          icon="mdi:truck-delivery-outline"
+          tone="blue"
+        />
+        <KpiCard
           href="/inquiries?tab=lost&highlight=list"
           label="Lost"
           value={k?.lost.count ?? 0}
@@ -115,6 +123,8 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
           valueColor={tokens.ink}
         />
       </Box>
+
+      <IncomingConsignmentsPanel data={data?.incomingConsignments} />
 
       <Box sx={{ bgcolor: '#fff', border: `1px solid ${tokens.border}`, borderRadius: 2.5, overflow: 'hidden' }}>
         <Box sx={{ px: 2.5, py: 1.75, bgcolor: '#EEF5FF' }}>

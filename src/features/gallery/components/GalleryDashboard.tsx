@@ -17,6 +17,7 @@ import Iconify from '@/core/ui/Iconify';
 import { errorMessage } from '@/core/api/errors';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fNum } from '@/lib/formatters';
+import { IncomingConsignmentsPanel } from '@/features/dashboard/components/IncomingConsignmentsPanel';
 import { useGetGalleryDashboardQuery } from '../api';
 import { CertificateTag, EntityLink } from './shared';
 import type { OrderStatus } from '@/lib/types';
@@ -103,6 +104,8 @@ export default function GalleryDashboard() {
           </Grid>
         ))}
       </Grid>
+
+      <IncomingConsignmentsPanel data={data?.incomingConsignments} />
 
       <Box sx={{ bgcolor: '#fff', border: `1px solid ${tokens.border}`, borderRadius: 2, mb: 2.5, overflow: 'hidden' }}>
         <Typography variant="h6" sx={{ p: 2 }}>

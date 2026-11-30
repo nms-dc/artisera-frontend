@@ -20,6 +20,7 @@ import type {
   AttentionSale,
   CertificateRow,
   GalleryDashboard,
+  IncomingConsignment,
   LogEntry,
   OrderDetail,
   OrderPackage,
@@ -412,6 +413,10 @@ export async function galleryRoutes(u: User, m: string, url: string, data: any, 
       (s) => s.saleDate,
       -1,
     );
+    const incoming = sortBy(
+      saleProducts.filter((p) => p.commissionReadyDate && requiresReadyDate(p.productStatus) && saleOf(p.saleId)),
+      (p) => p.commissionReadyDate as string,
+    );
     const res: GalleryDashboard = {
       cards: {
         preparation: count('Preparation'),
@@ -419,6 +424,22 @@ export async function galleryRoutes(u: User, m: string, url: string, data: any, 
         shipped: count('Dispatched'),
         delivered: count('Delivered'),
         certificatesPending: inScope.filter(certificatePending).length,
+      },
+      incomingConsignments: {
+        count: incoming.length,
+        results: incoming.map<IncomingConsignment>((p) => {
+          const s = saleOf(p.saleId)!;
+          return {
+            id: p.id,
+            productName: p.name,
+            artistName: artists.find((a) => a.id === p.artistId)?.name ?? null,
+            productStatus: p.productStatus,
+            readyDate: p.commissionReadyDate as string,
+            saleId: s.id,
+            saleNumber: saleNumber(s),
+            customerName: customerOf(s).name,
+          };
+        }),
       },
       attentionOrders: { count: attentionOrders.length, results: attentionOrders.slice(0, 5).map(serOrderRow) },
       attentionSales: {
@@ -544,7 +565,7 @@ export async function galleryRoutes(u: User, m: string, url: string, data: any, 
         waybill: null,
         actualDispatchDate: null,
         certificateIncluded: !separately(s),
-        invoiceIncluded: true,
+        invoiceIncluded: false,
         shipmentStatus: null,
         shipmentStatusAt: null,
         receivedAt: null,

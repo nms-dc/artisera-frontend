@@ -72,6 +72,9 @@ const MOVES: Record<string, MoveOption[]> = {
 
 const CHOICE_COLOR: Record<string, string> = { 'Active Conversations': '#1E8E3E', Nurture: '#B26A00', Lost: '#C62828' };
 
+const PAST_DATE_ERROR = 'Follow-up date cannot be in the past. Choose today or a later date.';
+const FUTURE_CLOSED_ERROR = 'Closed date cannot be in the future.';
+
 const remarkLabel = (choice: Choice | ''): string => {
   if (choice === 'Lost') return 'Reason for closing this inquiry';
   if (choice === 'Nurture') return 'Remark for moving to Nurture (Optional)';
@@ -99,6 +102,9 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
   const toNurture = choice === 'Nurture';
   const nextMissing = toLost ? !closedDate : toNurture ? !nurtureDate : !nextDate;
   const reasonMissing = toLost && !remark.trim();
+  const today = ymd(new Date());
+  const followUpDay = toNurture ? nurtureDate : nextDate;
+  const dateError = toLost ? (closedDate > today ? FUTURE_CLOSED_ERROR : '') : followUpDay && followUpDay < today ? PAST_DATE_ERROR : '';
 
   const choose = (to: Choice) => {
     if (to === 'Won') {
@@ -110,6 +116,7 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
 
   const submit = async () => {
     setAttempted(true);
+    if (dateError) return;
     if (noContact) {
       // Nothing happened with the client: only the next follow-up date changes.
       if (!nextDate) return;
@@ -134,7 +141,7 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
         nextFollowUp: toLost ? undefined : combineDateTime(toNurture ? nurtureDate : nextDate, FOLLOW_UP_HOUR),
         closedOn: toLost ? dayToDateTime(closedDate) : undefined,
       }).unwrap();
-      enqueueSnackbar(choice ? (toLost ? 'Saved — inquiry closed' : `Saved — moved to ${choice}`) : isFollowUp ? 'Follow-up recorded' : 'Conversation recorded', {
+      enqueueSnackbar(choice ? (toLost ? 'Saved â€” inquiry closed' : `Saved â€” moved to ${choice}`) : isFollowUp ? 'Follow-up recorded' : 'Conversation recorded', {
         variant: 'success',
       });
       onClose();
@@ -201,26 +208,32 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
                     label="Closed Date"
                     value={closedDate}
                     onChange={setClosedDate}
-                    error={attempted && nextMissing}
+                    error={(attempted && nextMissing) || Boolean(dateError)}
                     min=""
-                    max={ymd(new Date())}
-                    hint="Defaults to today. The date this inquiry was closed."
+                    max={today}
+                    hint={dateError || 'Defaults to today. The date this inquiry was closed.'}
                   />
                 ) : toNurture ? (
                   <FollowUpDateField
                     label="Nurture Follow-up Date"
                     value={nurtureDate}
                     onChange={setNurtureDate}
-                    error={attempted && nextMissing}
-                    hint={attempted && nextMissing ? 'Select the date to revisit this inquiry.' : 'Required. The date this inquiry should be revisited. Reminder time is 9:00 AM.'}
+                    error={(attempted && nextMissing) || Boolean(dateError)}
+                    hint={
+                      dateError ||
+                      (attempted && nextMissing ? 'Select the date to revisit this inquiry.' : 'Required. The date this inquiry should be revisited. Reminder time is 9:00 AM.')
+                    }
                   />
                 ) : (
                   <FollowUpDateField
                     label={nextLabel}
                     value={nextDate}
                     onChange={setNextDate}
-                    error={attempted && nextMissing}
-                    hint={noContact ? 'Pick the new follow-up date, then press Snooze. Reminder time is 9:00 AM.' : 'Defaults to 1 day from today. Reminder time is 9:00 AM.'}
+                    error={(attempted && nextMissing) || Boolean(dateError)}
+                    hint={
+                      dateError ||
+                      (noContact ? 'Pick the new follow-up date, then press Snooze. Reminder time is 9:00 AM.' : 'Defaults to 1 day from today. Reminder time is 9:00 AM.')
+                    }
                   />
                 )}
               </Box>

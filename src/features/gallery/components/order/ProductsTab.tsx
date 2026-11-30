@@ -20,15 +20,17 @@ import { tokens } from '@/core/theme/palette';
 import { fNum } from '@/lib/formatters';
 import { useSaveOrderProductsMutation } from '../../api';
 import { MediaGrid } from './MediaGrid';
-import type { OrderDetail } from '@/lib/types';
+import { OrderNotesList, orderNotesOf } from './OrderNotes';
+import type { OrderDetail, SaleDetail } from '@/lib/types';
 
-export function ProductsTab({ order, canEdit }: { order: OrderDetail; canEdit: boolean }) {
+export function ProductsTab({ order, sale, canEdit }: { order: OrderDetail; sale?: SaleDetail; canEdit: boolean }) {
   const { enqueueSnackbar } = useSnackbar();
   const [save, { isLoading }] = useSaveOrderProductsMutation();
   const [flags, setFlags] = React.useState<Record<string, boolean>>({});
   const [ready, setReady] = React.useState(order.readyForPacking);
   const [confirming, setConfirming] = React.useState(false);
   const locked = !canEdit || order.readyForPacking;
+  const notes = orderNotesOf(order, sale);
   // Uploading a photo refetches the order. Ticks that are not saved yet must survive that refetch.
   const dirty = React.useRef(false);
 
@@ -128,13 +130,16 @@ export function ProductsTab({ order, canEdit }: { order: OrderDetail; canEdit: b
       )}
       <ConfirmDialog
         open={confirming}
-        title="Mark order ready for packing?"
+        title={notes.length ? 'Review the order notes before packing' : 'Mark order ready for packing?'}
         message="Once confirmed, you cannot add more products or modify this order."
         confirmLabel="Confirm"
         busy={isLoading}
+        maxWidth={notes.length ? 'sm' : 'xs'}
         onConfirm={submit}
         onCancel={() => setConfirming(false)}
-      />
+      >
+        {notes.length > 0 && <OrderNotesList items={notes} />}
+      </ConfirmDialog>
     </Stack>
   );
 }

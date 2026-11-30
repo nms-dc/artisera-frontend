@@ -20,6 +20,7 @@ import { tokens } from '@/core/theme/palette';
 import { CHART } from '@/lib/constants';
 import { fLakh, fNum } from '@/lib/formatters';
 import { useGetAdminDashboardQuery } from '../api';
+import { IncomingConsignmentsPanel, nextConsignmentLabel } from './IncomingConsignmentsPanel';
 import type { DashboardRange } from '@/lib/types';
 import { errorMessage } from '@/core/api/errors';
 
@@ -101,6 +102,15 @@ export default function AdminDashboard() {
         </Grid>
         <Grid item xs={12} sm={6} lg>
           <KpiCard label="In Pipeline" value={k?.pipelineCount ?? 0} sub={`Value: ${fLakh(k?.pipelineValue ?? 0)}`} icon="mdi:chart-timeline-variant" tone="purple" />
+        </Grid>
+        <Grid item xs={12} sm={6} lg>
+          <KpiCard
+            label="Incoming Consignments"
+            value={data?.incomingConsignments?.count ?? 0}
+            sub={nextConsignmentLabel(data?.incomingConsignments)}
+            icon="mdi:truck-delivery-outline"
+            tone="blue"
+          />
         </Grid>
         <Grid item xs={12} sm={6} lg>
           <KpiCard href="/inquiries?tab=all&status=Lost&highlight=list" label="Lost" value={k?.lostCount ?? 0} icon="mdi:chart-bar" tone="orange" />
@@ -185,6 +195,8 @@ export default function AdminDashboard() {
           </Panel>
         </Grid>
       </Grid>
+
+      <IncomingConsignmentsPanel data={data?.incomingConsignments} />
 
       <Panel
         title="Inquiry Status by RM"

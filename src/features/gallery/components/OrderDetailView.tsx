@@ -23,11 +23,11 @@ import { PackingTab } from './order/PackingTab';
 import { ShipmentTab } from './order/ShipmentTab';
 import { usePackingForm } from './order/packingForm';
 import { ProductsTab } from './order/ProductsTab';
-import type { OrderDetail } from '@/lib/types';
+import type { OrderDetail, SaleDetail } from '@/lib/types';
 
-function OrderTabs({ order, canEdit }: { order: OrderDetail; canEdit: boolean }) {
+function OrderTabs({ order, sale, canEdit }: { order: OrderDetail; sale?: SaleDetail; canEdit: boolean }) {
   const [tab, setTab] = React.useState('products');
-  const packing = usePackingForm(order, canEdit);
+  const packing = usePackingForm(order, canEdit, sale);
   return (
     <Box sx={{ bgcolor: '#fff', border: `1px solid ${tokens.border}`, borderRadius: 2, p: 2 }}>
       <TabsUnderline
@@ -40,7 +40,7 @@ function OrderTabs({ order, canEdit }: { order: OrderDetail; canEdit: boolean })
           { value: 'activity', label: 'Activity' },
         ]}
       />
-      {tab === 'products' && <ProductsTab order={order} canEdit={canEdit} />}
+      {tab === 'products' && <ProductsTab order={order} sale={sale} canEdit={canEdit} />}
       {tab === 'packing' && <PackingTab order={order} ctl={packing} onContinue={() => setTab('shipment')} />}
       {tab === 'shipment' && <ShipmentTab order={order} ctl={packing} />}
       {tab === 'activity' && <ActivityTab order={order} canEdit={canEdit} />}
@@ -143,7 +143,7 @@ export default function OrderDetailView({ id }: { id: string }) {
           <SaleInstructions sale={sale} />
         </Box>
       )}
-      <OrderTabs order={order} canEdit={canEdit} />
+      <OrderTabs order={order} sale={sale} canEdit={canEdit} />
     </Box>
   );
 }
