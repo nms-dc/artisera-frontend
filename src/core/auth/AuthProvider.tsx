@@ -19,6 +19,28 @@ type AuthContextValue = {
 
 export const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
 
+function normalizeUser(user: SessionUser): SessionUser {
+  const rawRole = String(user.role ?? '').trim().toUpperCase();
+
+  let role = rawRole;
+
+  if (rawRole === 'ADMIN') {
+    role = 'ADMIN';
+  } else if (
+    rawRole === 'RM' ||
+    rawRole === 'RELATIONSHIP MANAGER'
+  ) {
+    role = 'RM';
+  } else if (
+    rawRole === 'GALLERY_MANAGER' ||
+    rawRole === 'GALLERY MANAGER'
+  ) {
+    role = 'GALLERY_MANAGER';
+  }
+
+  return { ...user, role };
+}
+
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<SessionUser | null>(null);
   const [ready, setReady] = React.useState(false);
@@ -31,9 +53,13 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         let me: SessionUser;
         if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') {
           const { mockDispatch } = await import('@/mocks/server');
-          me = await mockDispatch({ url: endpoints.auth.me, method: 'GET' });
+          me = normalizeUser(
+            await mockDispatch({ url: endpoints.auth.me, method: 'GET' })
+          );
         } else {
-          me = (await axiosClient.get(endpoints.auth.me)).data;
+          me = normalizeUser(
+            (await axiosClient.get(endpoints.auth.me)).data
+          );
         }
         if (!cancelled) {
           setSession(me);
@@ -48,7 +74,8 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         if (!cancelled) setReady(true);
       }
     })();
-    setUser(getStoredUser());
+    const storedUser = getStoredUser();
+    setUser(storedUser ? normalizeUser(storedUser) : null);
     return () => {
       cancelled = true;
     };
@@ -57,8 +84,9 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const login = React.useCallback((u: SessionUser) => {
     store.dispatch(apiSlice.util.resetApiState());
     clearLoggedOut();
-    setSession(u);
-    setUser(u);
+    const normalizedUser = normalizeUser(u);
+    setSession(normalizedUser);
+    setUser(normalizedUser);
   }, []);
 
   const logout = React.useCallback(async () => {
