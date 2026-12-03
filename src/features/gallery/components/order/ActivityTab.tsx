@@ -11,7 +11,7 @@ import Iconify from '@/core/ui/Iconify';
 import { handleSubmitError } from '@/core/ui/forms';
 import { tokens } from '@/core/theme/palette';
 import { todayDay } from '@/lib/dates';
-import { useGetOrderActivitiesQuery, useSetCertificateSentMutation, useSetOrderReceivedMutation } from '../../api';
+import { useGetOrderActivitiesQuery, useSetCertificateSentMutation, useSetOrderReceivedMutation, useSetOrderShippedMutation } from '../../api';
 import { Timeline } from '../shared';
 import type { OrderDetail } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
@@ -83,6 +83,7 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
   const { enqueueSnackbar } = useSnackbar();
   const { data: activity = [] } = useGetOrderActivitiesQuery(order.id);
   const [setReceived] = useSetOrderReceivedMutation();
+  const [setShipped] = useSetOrderShippedMutation();
   const [setSent] = useSetCertificateSentMutation();
   const run = async (task: Promise<unknown>, success: string) => {
     try {
@@ -94,11 +95,26 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
       return false;
     }
   };
+  const dispatchDay = order.actualDispatchDate ? format(new Date(order.actualDispatchDate), 'yyyy-MM-dd') : undefined;
 
   return (
     <Stack spacing={2}>
       <Typography variant="h6">Order Activity</Typography>
       <Timeline items={activity} />
+      <Milestone
+        icon="mdi:truck-delivery-outline"
+        tint="#E8F7EE"
+        title="Shipped by Courier"
+        text="Mark this when the courier has picked up the parcel and it is on its way."
+        label="Shipped"
+        checked={Boolean(order.shippedAt)}
+        date={order.shippedAt ?? null}
+        disabled={!canEdit || !order.actualDispatchDate}
+        min={dispatchDay}
+        onChange={(shipped, date) =>
+          run(setShipped({ id: order.id, shipped, date: date || undefined }).unwrap(), shipped ? 'Order marked as shipped.' : 'Shipped status cleared.')
+        }
+      />
       <Milestone
         icon="mdi:email-outline"
         tint="#EAF1FF"
@@ -108,7 +124,7 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
         checked={Boolean(order.receivedAt)}
         date={order.receivedAt}
         disabled={!canEdit || !order.actualDispatchDate}
-        min={order.actualDispatchDate ? format(new Date(order.actualDispatchDate), 'yyyy-MM-dd') : undefined}
+        min={dispatchDay}
         onChange={(received, date) =>
           run(setReceived({ id: order.id, received, date: date || undefined }).unwrap(), received ? 'Order marked as received.' : 'Order received status cleared.')
         }

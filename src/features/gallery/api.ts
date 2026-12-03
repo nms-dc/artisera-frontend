@@ -101,6 +101,10 @@ export const galleryApi = apiSlice.injectEndpoints({
       query: ({ id, ...data }) => ({ url: endpoints.orders.received(id), method: 'POST', data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Order', id }, { type: 'Order', id: `log-${id}` }, ...invalidateAll()],
     }),
+    setOrderShipped: b.mutation<OrderDetail, { id: string; shipped: boolean; date?: string }>({
+      query: ({ id, ...data }) => ({ url: endpoints.orders.shipped(id), method: 'POST', data }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Order', id }, { type: 'Order', id: `log-${id}` }, ...invalidateAll()],
+    }),
     setCertificateSent: b.mutation<OrderDetail, { id: string; sent: boolean; date?: string }>({
       query: ({ id, ...data }) => ({ url: endpoints.orders.certificateSent(id), method: 'POST', data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Order', id }, { type: 'Order', id: `log-${id}` }, ...invalidateAll()],
@@ -139,6 +143,7 @@ export const {
   useDeleteOrderMediaMutation,
   useSaveDispatchMutation,
   useSetOrderReceivedMutation,
+  useSetOrderShippedMutation,
   useSetCertificateSentMutation,
   useGetShipmentsQuery,
   useUpdateShipmentStatusMutation,

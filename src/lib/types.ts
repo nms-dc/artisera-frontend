@@ -369,6 +369,7 @@ export type OrderDetail = OrderRow & {
   shipmentStatus: ShipmentStatus | null;
   receivedAt: string | null;
   certificateSentAt: string | null;
+   shippedAt?: string | null;
 };
 
 export type OrderProductsPatch = { readyForPacking: boolean; products: { id: string; photoVideoUploaded: boolean }[] };
