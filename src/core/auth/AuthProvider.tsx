@@ -67,6 +67,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         }
       } catch {
         if (!cancelled) {
+          
           clearSession();
           setUser(null);
         }
