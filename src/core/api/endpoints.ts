@@ -64,6 +64,7 @@ export const endpoints = {
     mediaItem: (id: string, mediaId: string) => `${gallery}/orders/${id}/media/${mediaId}/`,
     dispatch: (id: string) => `${gallery}/orders/${id}/dispatch/`,
     received: (id: string) => `${gallery}/orders/${id}/received/`,
+    shipped: (id: string) => `${gallery}/orders/${id}/shipped/`,
     certificateSent: (id: string) => `${gallery}/orders/${id}/certificate-sent/`,
   },
   galleryCustomers: `${gallery}/customers/`,
