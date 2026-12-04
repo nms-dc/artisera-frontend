@@ -329,6 +329,7 @@ export type OrderRow = {
   orderValue: number;
   status: OrderStatus;
   certificateSeparately: boolean;
+  inquiry?: { id: string; code: string };
 };
 
 export type SaleDetail = Sale & {
@@ -417,7 +418,7 @@ export type SaleListParams = GalleryListParams & { orderStatus?: OrderStatus | '
 export type OrderListParams = GalleryListParams & { status?: OrderStatus };
 export type ShipmentListParams = GalleryListParams & { courier?: Courier; status?: ShipmentStatus };
 
-export type AttentionSale = { id: string; saleNumber: string; customerName: string; saleDate: string; totalValue: number; emailConfirmed: boolean; pendingWith: SalePendingWith };
+export type AttentionSale = { id: string; saleNumber: string; inquiry?: { id: string; code: string }; customerName: string; saleDate: string; totalValue: number; emailConfirmed: boolean; pendingWith: SalePendingWith };
 /** A product still with the artist or on commission, and the day it is expected to be ready. */
 export type IncomingConsignment = {
   id: string;

@@ -114,7 +114,7 @@ export default function GalleryDashboard() {
         <Table size="small">
           <TableHead>
             <TableRow>
-              {['#', 'Order Number', 'Sale Number', 'Customer', 'Order Date', 'Value (₹)', 'Current Status', 'Certificate'].map((h) => (
+              {['#', 'Order Number', 'Sale Number', 'Inquiry ID', 'Customer', 'Order Date', 'Value (₹)', 'Current Status', 'Certificate'].map((h) => (
                 <TableCell key={h}>{h}</TableCell>
               ))}
             </TableRow>
@@ -127,6 +127,9 @@ export default function GalleryDashboard() {
                   <EntityLink href={`/orders/${o.id}`}>{o.orderNumber}</EntityLink>
                 </TableCell>
                 <TableCell>{o.saleNumber}</TableCell>
+                <TableCell>
+                  {o.inquiry ? <EntityLink href={`/inquiries/${o.inquiry.id}`}>{o.inquiry.code}</EntityLink> : '—'}
+                </TableCell>
                 <TableCell>{o.customer.name}</TableCell>
                 <TableCell>{fDate(o.orderDate)}</TableCell>
                 <TableCell>{fNum(o.orderValue)}</TableCell>
@@ -140,7 +143,7 @@ export default function GalleryDashboard() {
             ))}
             {data && data.attentionOrders.results.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>
+                <TableCell colSpan={9} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>
                   No orders need attention.
                 </TableCell>
               </TableRow>
@@ -156,7 +159,7 @@ export default function GalleryDashboard() {
         <Table size="small">
           <TableHead>
             <TableRow>
-              {['#', 'Sale Number', 'Customer', 'Sale Date', 'Value (₹)', 'RM Email', 'Pending With'].map((h) => (
+              {['#', 'Sale Number', 'Inquiry ID', 'Customer', 'Sale Date', 'Value (₹)', 'RM Email', 'Pending With'].map((h) => (
                 <TableCell key={h}>{h}</TableCell>
               ))}
             </TableRow>
@@ -167,6 +170,9 @@ export default function GalleryDashboard() {
                 <TableCell>{n + 1}</TableCell>
                 <TableCell>
                   <EntityLink href={`/sales/${s.id}`}>{s.saleNumber}</EntityLink>
+                </TableCell>
+                <TableCell>
+                  {s.inquiry ? <EntityLink href={`/inquiries/${s.inquiry.id}`}>{s.inquiry.code}</EntityLink> : '—'}
                 </TableCell>
                 <TableCell>{s.customerName}</TableCell>
                 <TableCell>{fDate(s.saleDate)}</TableCell>
@@ -181,7 +187,7 @@ export default function GalleryDashboard() {
             ))}
             {data && data.attentionSales.results.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>
+                <TableCell colSpan={8} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>
                   No sales need attention.
                 </TableCell>
               </TableRow>
