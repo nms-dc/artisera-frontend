@@ -53,7 +53,7 @@ export default function LoginForm() {
   });
 
   return (
-    <Paper elevation={0} sx={{ p: 4, width: 400, maxWidth: '90vw' }}>
+    <Paper elevation={0} sx={{ p: 4, width: 400, maxWidth: '90vw', borderRadius: 3, boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}>
       <Typography variant="h4" sx={{ mb: 0.5 }}>
         Sign in
       </Typography>
