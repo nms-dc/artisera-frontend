@@ -125,6 +125,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           position: 'relative',
           zIndex: 1,
           display: 'flex',
+          flexDirection: 'row-reverse',
           width: '100%',
           maxWidth: 1040,
           minHeight: 580,
@@ -134,7 +135,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           boxShadow: '0 30px 80px rgba(5,20,60,0.45)',
         }}
       >
-        {/* left: form */}
+        {/* right: form */}
         <Box
           sx={{
             flex: { xs: 1, md: '0 0 460px' },
@@ -148,7 +149,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           <React.Suspense fallback={<CircularProgress />}>{children}</React.Suspense>
         </Box>
 
-        {/* right: illustration */}
+        {/* left: illustration */}
         <Box
           sx={{
             display: { xs: 'none', md: 'flex' },
