@@ -210,7 +210,7 @@ export default function RmInquiries({ rmId, readOnly }: { rmId?: string; readOnl
                         </NextLink>
                       </TableCell>
                       <TableCell>
-                        <CustomerCell c={i.customer} repeat={i.repeatProspect} />
+                        <CustomerCell c={i.customer} />
                       </TableCell>
                       <TableCell sx={{ maxWidth: 180 }}>{i.requirement}</TableCell>
                       <TableCell>{fNum(i.value)}</TableCell>

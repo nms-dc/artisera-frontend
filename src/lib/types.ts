@@ -26,6 +26,7 @@ export type CustomerSummary = {
   address2?: string | null;
   pin?: string | null;
   country?: string | null;
+  customerType?: CustomerType;
 };
 export type Customer = CustomerSummary & {
   altPhone?: string | null;
