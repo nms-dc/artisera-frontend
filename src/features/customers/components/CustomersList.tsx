@@ -12,7 +12,7 @@ import TableBody from '@mui/material/TableBody';
 import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
 import Checkbox from '@mui/material/Checkbox';
-import { PageHeader, SearchBox, FilterSelect, Pill, RepeatTag, Pager, usePaging, useDebounced, QueryState, tableWrap, usePageReset } from '@/core/ui/common';
+import { PageHeader, SearchBox, FilterSelect, Pill, Pager, usePaging, useDebounced, QueryState, tableWrap, usePageReset } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fNum } from '@/lib/formatters';
@@ -122,11 +122,6 @@ export default function CustomersList() {
                 <TableCell sx={{ fontWeight: 600, color: tokens.ink }}>{c.name}</TableCell>
                 <TableCell>
                   <Pill label={c.customerType} />
-                  {c.repeatProspect && (
-                    <Box sx={{ mt: 0.5 }}>
-                      <RepeatTag />
-                    </Box>
-                  )}
                 </TableCell>
                 <TableCell>
                   <span style={{ fontSize: 12 }}>

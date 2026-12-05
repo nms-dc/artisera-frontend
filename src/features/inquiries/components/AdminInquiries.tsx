@@ -324,7 +324,7 @@ export default function AdminInquiries() {
                       </NextLink>
                     </TableCell>
                     <TableCell>
-                      <CustomerCell c={i.customer} link repeat={i.repeatProspect} />
+                      <CustomerCell c={i.customer} link />
                     </TableCell>
                     <TableCell sx={{ maxWidth: 190 }}>{i.requirement}</TableCell>
                     <TableCell>{fNum(i.value)}</TableCell>

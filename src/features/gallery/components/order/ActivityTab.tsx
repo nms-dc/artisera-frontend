@@ -60,7 +60,7 @@ function Milestone({ icon, tint, title, text, label, checked, date, disabled, mi
         <Typography sx={{ fontWeight: 700, color: tokens.ink }}>{title}</Typography>
         <Typography variant="body2">{text}</Typography>
       </Box>
-      <Stack direction="row" alignItems="center">
+      <Stack direction="row" alignItems="center" sx={{ width: 200, flexShrink: 0 }}>
         <Checkbox disabled={disabled} checked={checked} onChange={(e) => submit(e.target.checked, day)} inputProps={{ 'aria-label': label }} />
         <Typography>{label}</Typography>
       </Stack>
@@ -72,7 +72,7 @@ function Milestone({ icon, tint, title, text, label, checked, date, disabled, mi
           setDay(e.target.value);
           if (checked) submit(true, e.target.value);
         }}
-        sx={{ width: 170 }}
+        sx={{ width: 170, flexShrink: 0 }}
         inputProps={{ 'aria-label': `${label} date`, max: todayDay(), min }}
       />
     </Stack>

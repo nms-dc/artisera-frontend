@@ -1,5 +1,4 @@
 'use client';
-
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import NextLink from 'next/link';
@@ -97,7 +96,7 @@ export default function InquiryDetailReport() {
                   </NextLink>
                 </TableCell>
                 <TableCell>
-                  <CustomerCell c={i.customer} repeat={i.repeatProspect} />
+                  <CustomerCell c={i.customer} />
                 </TableCell>
                 <TableCell>
                   <span style={{ fontSize: 12 }}>

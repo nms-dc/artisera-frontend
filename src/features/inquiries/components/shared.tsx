@@ -4,10 +4,10 @@ import NextLink from 'next/link';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { tokens } from '@/core/theme/palette';
-import { RepeatTag } from '@/core/ui/common';
+import { Pill } from '@/core/ui/common';
 import type { Activity, CustomerSummary } from '@/lib/types';
 
-export function CustomerCell({ c, link, repeat }: { c?: CustomerSummary | null; link?: boolean; repeat?: boolean }) {
+export function CustomerCell({ c, link }: { c?: CustomerSummary | null; link?: boolean }) {
   return (
     <Box sx={{ lineHeight: 1.35 }}>
       {link && c ? (
@@ -19,9 +19,9 @@ export function CustomerCell({ c, link, repeat }: { c?: CustomerSummary | null; 
       )}
       <br />
       <span style={{ fontSize: 12 }}>{c?.phone}</span>
-      {repeat && (
+      {c?.customerType && (
         <Box sx={{ mt: 0.25 }}>
-          <RepeatTag />
+          <Pill label={c.customerType} />
         </Box>
       )}
     </Box>
