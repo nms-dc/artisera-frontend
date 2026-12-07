@@ -113,6 +113,16 @@ export default function AdminDashboard() {
           />
         </Grid>
         <Grid item xs={12} sm={6} lg>
+          <KpiCard
+            href="/orders?status=Received"
+            label="Orders Received"
+            value={k?.ordersReceived ?? 0}
+            sub="Confirmed by customer"
+            icon="mdi:email-check-outline"
+            tone="green"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} lg>
           <KpiCard href="/inquiries?tab=all&status=Lost&highlight=list" label="Lost" value={k?.lostCount ?? 0} icon="mdi:chart-bar" tone="orange" />
         </Grid>
       </Grid>
