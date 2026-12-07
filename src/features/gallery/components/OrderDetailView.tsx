@@ -26,7 +26,9 @@ import { ProductsTab } from './order/ProductsTab';
 import type { OrderDetail, SaleDetail } from '@/lib/types';
 
 function OrderTabs({ order, sale, canEdit }: { order: OrderDetail; sale?: SaleDetail; canEdit: boolean }) {
-  const [tab, setTab] = React.useState('products');
+  // Shipped (or received) orders open on Activity; everything earlier opens on Products. Tabs stay clickable either way.
+  const shipped = Boolean(order.shippedAt || order.receivedAt) || (order.status as string) === 'Shipped';
+  const [tab, setTab] = React.useState(shipped ? 'activity' : 'products');
   const packing = usePackingForm(order, canEdit, sale);
   return (
     <Box sx={{ bgcolor: '#fff', border: `1px solid ${tokens.border}`, borderRadius: 2, p: 2 }}>
