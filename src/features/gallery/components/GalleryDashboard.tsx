@@ -73,6 +73,7 @@ export default function GalleryDashboard() {
     { label: 'Packing', value: c?.packingDispatch ?? 0, icon: 'mdi:package-variant', color: '#7C4DFF', bg: '#F0E8FF', href: ordersHref('Packing') },
     { label: 'Dispatched', value: c?.shipped ?? 0, icon: 'mdi:truck-outline', color: '#1665F5', bg: '#E8F1FF', href: ordersHref('Dispatched') },
     { label: 'Delivered', value: c?.delivered ?? 0, icon: 'mdi:check-circle', color: '#1E8E3E', bg: '#E4F7EA', href: ordersHref('Delivered') },
+    { label: 'Received', value: c?.customerReceived ?? 0, icon: 'mdi:email-check-outline', color: '#0E7490', bg: '#E0F4F8', href: ordersHref('Received') },
     {
       label: 'Certificates',
       sub: '(To be sent separately)',
@@ -185,6 +186,7 @@ export default function GalleryDashboard() {
                 </TableCell>
               </TableRow>
             ))}
+            
             {data && data.attentionSales.results.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>

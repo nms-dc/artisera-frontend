@@ -36,7 +36,7 @@ export const CERTIFICATE_PLANS: { value: CertificatePlan; label: string; hint: s
 ];
 export const PAYMENT_STATUSES: PaymentStatus[] = ['Pending', 'Advance', 'Full Payment Received'];
 export const SHIPMENT_PRIORITIES: ShipmentPriority[] = ['Normal', 'Urgent', 'Specify Date'];
-export const ORDER_STATUSES: OrderStatus[] = ['Preparation', 'Packing', 'Dispatched', 'Delivered', 'Certificates Pending'];
+export const ORDER_STATUSES: OrderStatus[] = ['Preparation', 'Packing', 'Dispatched', 'Delivered', 'Received', 'Certificates Pending'];
 export const SHIPMENT_STATUSES: ShipmentStatus[] = ['In Transit', 'Delivered'];
 export const SHIPMENT_STATUS_LABEL: Record<ShipmentStatus, string> = { 'In Transit': 'Dispatched / In Transit', Delivered: 'Delivered (Customer Confirmed)' };
 export const PACKAGING_TYPES: PackagingType[] = ['Crate (Wooden)', 'Cardboard Box', 'Tube', 'Pallet'];
@@ -96,5 +96,6 @@ export const PILL: Record<string, { bg: string; fg: string }> = {
   Yes: { bg: '#DDF5E3', fg: '#1E8E3E' },
   No: { bg: '#FFE1E6', fg: '#C62828' },
 };
+
 
 export const CHART = { blue: '#1665F5', purple: '#9B5CF6', green: '#34A853', orange: '#FF7A45', grey: '#A9B4C7', amber: '#F5A623', pink: '#F0587A' };

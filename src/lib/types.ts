@@ -9,7 +9,6 @@ export type Method = 'Email' | 'WhatsApp' | 'Call';
 export type ActiveStatus = 'Active' | 'Inactive';
 export type MasterKind = 'categories' | 'subcategories' | 'artists';
 export type MoveTo = 'Active Conversations' | 'Nurture' | 'Lost';
-
 export type Paginated<T> = { count: number; page: number; pageSize: number; results: T[] };
 export type Ref = { id: string; name: string };
 export type UserSummary = { id: string; name: string };
@@ -237,7 +236,7 @@ export type ProductStatus = 'In Stock' | 'With Artist' | 'Commission';
 export type CertificatePlan = 'With Shipment' | 'Send Separately';
 export type PaymentStatus = 'Pending' | 'Advance' | 'Full Payment Received';
 export type ShipmentPriority = 'Normal' | 'Urgent' | 'Specify Date';
-export type OrderStatus = 'Preparation' | 'Packing' | 'Dispatched' | 'Delivered' | 'Certificates Pending';
+export type OrderStatus = 'Preparation' | 'Packing' | 'Dispatched' | 'Delivered' | 'Received' | 'Certificates Pending';
 /** Dispatched and In Transit are one state. Delivered means the customer confirmed receipt. */
 export type ShipmentStatus = 'In Transit' | 'Delivered';
 export type SalePendingWith = 'RM email not received' | 'Order not created' | 'Awaiting customer confirmation' | 'Details incomplete';
@@ -435,9 +434,10 @@ export type IncomingConsignment = {
 };
 export type IncomingConsignments = { count: number; results: IncomingConsignment[] };
 export type GalleryDashboard = {
-  cards: { preparation: number; packingDispatch: number; shipped: number; delivered: number; certificatesPending: number };
+  cards: { preparation: number; packingDispatch: number; shipped: number; delivered: number; customerReceived?: number; certificatesPending: number };
   attentionOrders: { count: number; results: OrderRow[] };
   attentionSales: { count: number; results: AttentionSale[] };
   incomingConsignments?: IncomingConsignments;
 };
+
 export type LogEntry = { id: string; title: string; text: string; by: UserSummary; at: string };
