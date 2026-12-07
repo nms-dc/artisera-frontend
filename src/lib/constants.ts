@@ -36,7 +36,7 @@ export const CERTIFICATE_PLANS: { value: CertificatePlan; label: string; hint: s
 ];
 export const PAYMENT_STATUSES: PaymentStatus[] = ['Pending', 'Advance', 'Full Payment Received'];
 export const SHIPMENT_PRIORITIES: ShipmentPriority[] = ['Normal', 'Urgent', 'Specify Date'];
-export const ORDER_STATUSES: OrderStatus[] = ['Preparation', 'Packing', 'Dispatched', 'Delivered', 'Certificates Pending'];
+export const ORDER_STATUSES: OrderStatus[] = ['Preparation', 'Packing', 'Dispatched', 'Delivered', 'Received', 'Certificates Pending'];
 export const SHIPMENT_STATUSES: ShipmentStatus[] = ['In Transit', 'Delivered'];
 export const SHIPMENT_STATUS_LABEL: Record<ShipmentStatus, string> = { 'In Transit': 'Dispatched / In Transit', Delivered: 'Delivered (Customer Confirmed)' };
 export const PACKAGING_TYPES: PackagingType[] = ['Crate (Wooden)', 'Cardboard Box', 'Tube', 'Pallet'];
