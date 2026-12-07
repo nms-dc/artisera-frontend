@@ -89,7 +89,10 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
   const isLoading = saving || snoozing;
   const isFollowUp = inq.status === 'Touchbase Follow-up';
   const [method, setMethod] = React.useState<Method>(defaultMethod ?? 'WhatsApp');
-  const [nextDate, setNextDate] = React.useState(ymd(addDays(new Date(), 1)));
+  // Default to the already scheduled follow-up (when it is today or later) so the form matches the list; otherwise 1 day from today.
+  const scheduledDay = inq.nextFollowUp ? ymd(new Date(inq.nextFollowUp)) : '';
+  const useScheduled = Boolean(scheduledDay) && scheduledDay >= ymd(new Date());
+  const [nextDate, setNextDate] = React.useState(useScheduled ? scheduledDay : ymd(addDays(new Date(), 1)));
   const [nurtureDate, setNurtureDate] = React.useState('');
   const [closedDate, setClosedDate] = React.useState(ymd(new Date()));
   const [notes, setNotes] = React.useState('');
@@ -232,7 +235,7 @@ export function InteractionPanel({ inq, defaultMethod, onClose }: { inq: Inquiry
                     error={(attempted && nextMissing) || Boolean(dateError)}
                     hint={
                       dateError ||
-                      (noContact ? 'Pick the new follow-up date, then press Snooze. Reminder time is 9:00 AM.' : 'Defaults to 1 day from today. Reminder time is 9:00 AM.')
+                      (noContact ? 'Pick the new follow-up date, then press Snooze. Reminder time is 9:00 AM.' : (useScheduled ? 'Defaults to the scheduled follow-up date. Reminder time is 9:00 AM.' : 'Defaults to 1 day from today. Reminder time is 9:00 AM.'))
                     }
                   />
                 )}
