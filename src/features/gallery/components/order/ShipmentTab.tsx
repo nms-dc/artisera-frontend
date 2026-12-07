@@ -71,10 +71,12 @@ export function ShipmentTab({ order, ctl }: { order: OrderDetail; ctl: PackingCt
               Documents & Dispatch
             </Typography>
             <Stack>
-              <FormControlLabel
-                control={<Checkbox disabled={locked} checked={form.certificateIncluded} onChange={(e) => update({ certificateIncluded: e.target.checked })} />}
-                label="Certificate Included"
-              />
+              {!order.certificateSeparately && (
+                <FormControlLabel
+                  control={<Checkbox disabled={locked} checked={form.certificateIncluded} onChange={(e) => update({ certificateIncluded: e.target.checked })} />}
+                  label="Certificate Included"
+                />
+              )}
               <FormControlLabel
                 control={<Checkbox disabled={locked} checked={form.invoiceIncluded} onChange={(e) => update({ invoiceIncluded: e.target.checked })} />}
                 label="Invoice Included"

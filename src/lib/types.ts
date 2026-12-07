@@ -372,6 +372,8 @@ export type OrderDetail = OrderRow & {
   receivedAt: string | null;
   certificateSentAt: string | null;
    shippedAt?: string | null;
+  /** Customer confirmed receipt (separate from Delivered by courier). */
+  customerReceivedAt?: string | null;
 };
 
 export type OrderProductsPatch = { readyForPacking: boolean; products: { id: string; photoVideoUploaded: boolean }[] };

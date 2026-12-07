@@ -80,7 +80,7 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
       />
       <Box sx={{ display: 'grid', gap: 2, mb: 2.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(auto-fit, minmax(180px, 1fr))' } }}>
         <KpiCard
-          href="/inquiries?tab=touchbase&highlight=list"
+          href={`${base}?tab=touchbase&highlight=list`}
           label="Touchbase"
           value={k?.touchbase.count ?? 0}
           sub={sub(`${k?.touchbase.overdue ?? 0} overdue`, '#D32F2F')}
@@ -88,7 +88,7 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
           tone="blue"
         />
         <KpiCard
-          href="/inquiries?tab=followup&highlight=list"
+          href={`${base}?tab=followup&highlight=list`}
           label="Touchbase Follow-up"
           value={k?.followUp.count ?? 0}
           sub={sub(`${k?.followUp.overdue ?? 0} overdue`, '#D32F2F')}
@@ -96,15 +96,15 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
           tone="purple"
         />
         <KpiCard
-          href="/inquiries?tab=active&highlight=list"
+          href={`${base}?tab=active&highlight=list`}
           label="Active Conversations"
           value={k?.active.count ?? 0}
           sub={sub(`${k?.active.dueToday ?? 0} due today`, '#B26A00')}
           icon="mdi:message-text-outline"
           tone="green"
         />
-        <KpiCard href="/inquiries?tab=nurture&highlight=list" label="Nurture" value={k?.nurture ?? 0} icon="mdi:sprout-outline" tone="orange" />
-        <KpiCard href="/inquiries?tab=won&highlight=list" label="Won" value={k?.won.count ?? 0} sub={`Value: ${fINR(k?.won.value)}`} icon="mdi:trophy-outline" tone="green" />
+        <KpiCard href={`${base}?tab=nurture&highlight=list`} label="Nurture" value={k?.nurture ?? 0} icon="mdi:sprout-outline" tone="orange" />
+        <KpiCard href={`${base}?tab=won&highlight=list`} label="Won" value={k?.won.count ?? 0} sub={`Value: ${fINR(k?.won.value)}`} icon="mdi:trophy-outline" tone="green" />
         <KpiCard label="In Pipeline" value={k?.pipeline.count ?? 0} sub={`Value: ${fINR(k?.pipeline.value)}`} icon="mdi:chart-timeline-variant" tone="purple" />
         <KpiCard
           label="Incoming Consignments"
@@ -114,7 +114,7 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
           tone="blue"
         />
         <KpiCard
-          href="/inquiries?tab=lost&highlight=list"
+          href={`${base}?tab=lost&highlight=list`}
           label="Lost"
           value={k?.lost.count ?? 0}
           sub={`Value: ${fINR(k?.lost.value)}`}

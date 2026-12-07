@@ -11,7 +11,7 @@ import Iconify from '@/core/ui/Iconify';
 import { handleSubmitError } from '@/core/ui/forms';
 import { tokens } from '@/core/theme/palette';
 import { todayDay } from '@/lib/dates';
-import { useGetOrderActivitiesQuery, useSetCertificateSentMutation, useSetOrderReceivedMutation, useSetOrderShippedMutation } from '../../api';
+import { useGetOrderActivitiesQuery, useSetCertificateSentMutation, useSetOrderReceivedMutation, useSetOrderCustomerReceivedMutation } from '../../api';
 import { Timeline } from '../shared';
 import type { OrderDetail } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
@@ -83,7 +83,7 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
   const { enqueueSnackbar } = useSnackbar();
   const { data: activity = [] } = useGetOrderActivitiesQuery(order.id);
   const [setReceived] = useSetOrderReceivedMutation();
-  const [setShipped] = useSetOrderShippedMutation();
+  const [setCustomerReceived] = useSetOrderCustomerReceivedMutation();
   const [setSent] = useSetCertificateSentMutation();
   const run = async (task: Promise<unknown>, success: string) => {
     try {
@@ -104,29 +104,28 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
       <Milestone
         icon="mdi:truck-delivery-outline"
         tint="#E8F7EE"
-        title="Shipped by Courier"
-        text="Mark this when the courier has picked up the parcel and it is on its way."
-        label="Shipped"
-        checked={Boolean(order.shippedAt)}
-        date={order.shippedAt ?? null}
+        title="Delivered by Courier"
+        text="Mark this when the courier has delivered the parcel."
+        label="Delivered"
+        checked={Boolean(order.receivedAt)}
+        date={order.receivedAt}
         disabled={!canEdit || !order.actualDispatchDate}
         min={dispatchDay}
-        onChange={(shipped, date) =>
-          run(setShipped({ id: order.id, shipped, date: date || undefined }).unwrap(), shipped ? 'Order marked as shipped.' : 'Shipped status cleared.')
+        onChange={(delivered, date) =>
+          run(setReceived({ id: order.id, received: delivered, date: date || undefined }).unwrap(), delivered ? 'Order marked as delivered.' : 'Delivered status cleared.')
         }
       />
       <Milestone
         icon="mdi:email-outline"
         tint="#EAF1FF"
-        title="Order Received by Customer"
+        title="Received by Customer"
         text="Mark this when the customer confirms receipt of the order."
-        label="Order Received"
-        checked={Boolean(order.receivedAt)}
-        date={order.receivedAt}
-        disabled={!canEdit || !order.actualDispatchDate}
-        min={dispatchDay}
+        label="Received"
+        checked={Boolean(order.customerReceivedAt)}
+        date={order.customerReceivedAt ?? null}
+        disabled={!canEdit}
         onChange={(received, date) =>
-          run(setReceived({ id: order.id, received, date: date || undefined }).unwrap(), received ? 'Order marked as received.' : 'Order received status cleared.')
+          run(setCustomerReceived({ id: order.id, received, date: date || undefined }).unwrap(), received ? 'Order marked as received.' : 'Received status cleared.')
         }
       />
       {order.certificateSeparately && (
