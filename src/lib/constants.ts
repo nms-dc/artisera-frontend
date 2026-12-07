@@ -97,4 +97,5 @@ export const PILL: Record<string, { bg: string; fg: string }> = {
   No: { bg: '#FFE1E6', fg: '#C62828' },
 };
 
+
 export const CHART = { blue: '#1665F5', purple: '#9B5CF6', green: '#34A853', orange: '#FF7A45', grey: '#A9B4C7', amber: '#F5A623', pink: '#F0587A' };

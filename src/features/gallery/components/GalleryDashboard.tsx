@@ -186,6 +186,7 @@ export default function GalleryDashboard() {
                 </TableCell>
               </TableRow>
             ))}
+            
             {data && data.attentionSales.results.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>

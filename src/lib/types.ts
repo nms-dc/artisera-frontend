@@ -9,7 +9,6 @@ export type Method = 'Email' | 'WhatsApp' | 'Call';
 export type ActiveStatus = 'Active' | 'Inactive';
 export type MasterKind = 'categories' | 'subcategories' | 'artists';
 export type MoveTo = 'Active Conversations' | 'Nurture' | 'Lost';
-
 export type Paginated<T> = { count: number; page: number; pageSize: number; results: T[] };
 export type Ref = { id: string; name: string };
 export type UserSummary = { id: string; name: string };
@@ -440,4 +439,5 @@ export type GalleryDashboard = {
   attentionSales: { count: number; results: AttentionSale[] };
   incomingConsignments?: IncomingConsignments;
 };
+
 export type LogEntry = { id: string; title: string; text: string; by: UserSummary; at: string };
