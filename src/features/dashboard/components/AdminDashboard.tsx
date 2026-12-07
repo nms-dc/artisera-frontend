@@ -68,10 +68,10 @@ export default function AdminDashboard() {
       />
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard href="/inquiries?tab=all&highlight=list" label="Total Inquiries" value={total} icon="mdi:file-document-edit-outline" tone="blue" />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard
             href="/inquiries?tab=unassigned&highlight=list"
             label="Unassigned Inquiries"
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
             valueColor="#D32F2F"
           />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard
             href="/inquiries?tab=all&status=Active%20Conversations&highlight=list"
             label="Active Inquiries (In Progress)"
@@ -90,7 +90,7 @@ export default function AdminDashboard() {
             tone="blue"
           />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard
             href="/inquiries?tab=all&status=Won&highlight=list"
             label="Won"
@@ -100,10 +100,10 @@ export default function AdminDashboard() {
             tone="green"
           />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard label="In Pipeline" value={k?.pipelineCount ?? 0} sub={`Value: ${fLakh(k?.pipelineValue ?? 0)}`} icon="mdi:chart-timeline-variant" tone="purple" />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard
             label="Incoming Consignments"
             value={data?.incomingConsignments?.count ?? 0}
@@ -112,7 +112,7 @@ export default function AdminDashboard() {
             tone="blue"
           />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard
             href="/orders?status=Received"
             label="Orders Received"
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
             tone="green"
           />
         </Grid>
-        <Grid item xs={12} sm={6} lg>
+        <Grid item xs={12} sm={6} lg={3}>
           <KpiCard href="/inquiries?tab=all&status=Lost&highlight=list" label="Lost" value={k?.lostCount ?? 0} icon="mdi:chart-bar" tone="orange" />
         </Grid>
       </Grid>
