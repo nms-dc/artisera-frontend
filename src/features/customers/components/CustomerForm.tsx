@@ -180,7 +180,17 @@ export default function CustomerForm({ id }: { id: string }) {
             </Grid>
             <Grid item xs={12} md={4}>
               {isNew ? (
-                s('customerType', 'Customer Type', o(['Prospect', 'Client']), true)
+                <ComboField
+                  label="Customer Type"
+                  required
+                  name="customerType"
+                  options={['Prospect', 'Client']}
+                  value={f.values.customerType}
+                  onChange={(v) => f.setFieldValue('customerType', v)}
+                  onBlur={() => f.setFieldTouched('customerType')}
+                  error={Boolean(f.errors.customerType && (f.touched.customerType || f.submitCount))}
+                  helperText={f.errors.customerType && (f.touched.customerType || f.submitCount) ? 'Required' : undefined}
+                />
               ) : (
                 <FieldLabel label="Customer Type">
                   <TextField value={c?.customerType ?? f.values.customerType} disabled InputProps={{ readOnly: true }} />
