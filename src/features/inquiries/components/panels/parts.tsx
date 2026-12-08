@@ -11,8 +11,7 @@ import Iconify from '@/core/ui/Iconify';
 import { FieldLabel } from '@/core/ui/common';
 import { tokens } from '@/core/theme/palette';
 import { useGetActivitiesQuery } from '../../api';
-import type { Method } from '@/lib/types';
-import { ActivityDetails } from '../shared';
+import type { Activity, Method } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
 export const ymd = (d: Date) => format(d, 'yyyy-MM-dd');
@@ -71,6 +70,20 @@ export function NotesField({
 
 export const HISTORY_ICON: Record<string, string> = { Call: 'mdi:phone', Email: 'mdi:email-outline', WhatsApp: 'mdi:whatsapp' };
 
+/** What the RM wrote, without the "Touchbase recorded via WhatsApp:" prefix (the method is already shown above). Keeps notes, remarks and status moves like "moved to Nurture". */
+function historyLines(a: Activity): string[] {
+  const stripped = (a.text ?? '')
+    .replace(/^(Touchbase|Follow-up|Conversation)( recorded)?( via (WhatsApp|Email|Call))?\s*[:·-]?\s*/i, '')
+    .trim();
+  const lines: string[] = [];
+  if (stripped) lines.push(stripped);
+  const notes = a.notes?.trim();
+  if (notes && !stripped.includes(notes)) lines.push(notes);
+  const remark = a.remark?.trim();
+  if (remark && !stripped.includes(remark)) lines.push(`Remark: ${remark}`);
+  return lines;
+}
+
 export function HistoryPanel({ inquiryId, title }: { inquiryId: string; title: string }) {
   const { data = [] } = useGetActivitiesQuery(inquiryId);
   const items = data.filter((a) => ['touchbase', 'follow-up', 'conversation'].includes(String(a.kind).toLowerCase()));
@@ -98,7 +111,17 @@ export function HistoryPanel({ inquiryId, title }: { inquiryId: string; title: s
               <Typography variant="caption" sx={{ display: 'block' }}>
                 {a.method} | {a.by.name}
               </Typography>
-              <ActivityDetails activity={a} />
+              {historyLines(a).length > 0 ? (
+                historyLines(a).map((line, i) => (
+                  <Typography key={i} variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                    {line}
+                  </Typography>
+                ))
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  No notes.
+                </Typography>
+              )}
             </Box>
           </Stack>
         ))}
