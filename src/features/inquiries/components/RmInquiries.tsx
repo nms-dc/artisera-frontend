@@ -36,6 +36,7 @@ import {
   usePageReset,
 } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import { useAuth } from '@/core/auth/useAuth';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fTime, fNum } from '@/lib/formatters';
 import { PRIORITIES, SOURCES } from '@/lib/constants';
@@ -73,6 +74,8 @@ const SORTABLE: Record<string, string> = { 'Next Follow-up': 'nextFollowUp', 'Va
 export default function RmInquiries({ rmId, readOnly }: { rmId?: string; readOnly?: boolean } = {}) {
   const router = useRouter();
   const sp = useSearchParams();
+  const { can } = useAuth(); // NEW
+  const canReassign = can('inquiries', 'assignRm'); // NEW
   const [tab, setTab] = React.useState<Tab>((sp.get('tab') as Tab) || 'touchbase');
   const [q, setQ] = React.useState(sp.get('q') ?? '');
   const [dates, setDates] = React.useState('');
@@ -146,8 +149,10 @@ export default function RmInquiries({ rmId, readOnly }: { rmId?: string; readOnl
           <Box>
             <Typography variant="h6">Nurture</Typography>
             <Typography variant="body2">
-              These are inquiries with future potential that are not being actively pursued at present. You can reassign an inquiry to another RM or move it back to Active
-              Conversations when appropriate.
+              These are inquiries with future potential that are not being actively pursued at present.{' '}
+              {canReassign
+                ? 'You can reassign an inquiry to another RM or move it back to Active Conversations when appropriate.'
+                : 'You can move an inquiry back to Active Conversations when appropriate.'}
             </Typography>
           </Box>
         </Stack>
@@ -310,7 +315,7 @@ export default function RmInquiries({ rmId, readOnly }: { rmId?: string; readOnl
             Mark as Won
           </MenuItem>
         )}
-        {menu && !readOnly && menu.inq.status === 'Nurture' && (
+        {menu && !readOnly && canReassign && menu.inq.status === 'Nurture' && (
           <MenuItem
             onClick={() => {
               const i = menu.inq;
