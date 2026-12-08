@@ -185,7 +185,7 @@ export function ShipmentsList() {
                 <TableRow key={s.id} hover sx={{ opacity: isFetching ? 0.6 : 1 }}>
                   <TableCell>{(paging.page - 1) * paging.size + n + 1}</TableCell>
                   <TableCell>
-                    <EntityLink href={`/orders/${s.orderId}`}>{s.orderNumber}</EntityLink>
+                    <EntityLink href={`/orders/${s.orderId}?tab=shipment`}>{s.orderNumber}</EntityLink>
                   </TableCell>
                   <TableCell>{s.saleNumber}</TableCell>
                   <TableCell>{s.customerName}</TableCell>

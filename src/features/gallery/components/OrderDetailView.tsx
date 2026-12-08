@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -25,10 +25,15 @@ import { usePackingForm } from './order/packingForm';
 import { ProductsTab } from './order/ProductsTab';
 import type { OrderDetail, SaleDetail } from '@/lib/types';
 
+const TAB_VALUES = ['products', 'packing', 'shipment', 'activity'];
+
 function OrderTabs({ order, sale, canEdit }: { order: OrderDetail; sale?: SaleDetail; canEdit: boolean }) {
-  // Shipped (or received) orders open on Activity; everything earlier opens on Products. Tabs stay clickable either way.
-  const shipped = Boolean(order.shippedAt || order.receivedAt) || (order.status as string) === 'Shipped';
-  const [tab, setTab] = React.useState(shipped ? 'activity' : 'products');
+  // A link such as /orders/<id>?tab=packing opens that tab directly (used by the dashboard and the lists).
+  const requested = useSearchParams().get('tab') ?? '';
+  const [tab, setTab] = React.useState(TAB_VALUES.includes(requested) ? requested : 'products');
+  React.useEffect(() => {
+    if (TAB_VALUES.includes(requested)) setTab(requested);
+  }, [requested]);
   const packing = usePackingForm(order, canEdit, sale);
   return (
     <Box sx={{ bgcolor: '#fff', border: `1px solid ${tokens.border}`, borderRadius: 2, p: 2 }}>
