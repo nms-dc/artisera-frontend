@@ -72,6 +72,14 @@ export const HISTORY_ICON: Record<string, string> = { Call: 'mdi:phone', Email: 
 
 /** What the RM wrote, without the "Touchbase recorded via WhatsApp:" prefix (the method is already shown above). Keeps notes, remarks and status moves like "moved to Nurture". */
 function historyLines(a: Activity): string[] {
+  // Status moves (e.g. Nurture -> Active Conversations) come as "Status changed from X to Y: <remark>".
+  const move = /^Status changed from (.+?) to (.+?)(?:: ([\s\S]*))?$/i.exec((a.text ?? '').trim());
+  if (move) {
+    const out = [`Moved from ${move[1]} to ${move[2]}`];
+    const note = (move[3] ?? a.notes ?? a.remark ?? '').trim();
+    if (note) out.push(`Remark: ${note}`);
+    return out;
+  }
   const stripped = (a.text ?? '')
     .replace(/^(Touchbase|Follow-up|Conversation)( recorded)?( via (WhatsApp|Email|Call))?\s*[:·-]?\s*/i, '')
     .trim();
@@ -86,7 +94,7 @@ function historyLines(a: Activity): string[] {
 
 export function HistoryPanel({ inquiryId, title }: { inquiryId: string; title: string }) {
   const { data = [] } = useGetActivitiesQuery(inquiryId);
-  const items = data.filter((a) => ['touchbase', 'follow-up', 'conversation'].includes(String(a.kind).toLowerCase()));
+  const items = data.filter((a) => ['touchbase', 'follow-up', 'conversation', 'status_changed', 'status'].includes(String(a.kind).toLowerCase()));
   return (
     <Box sx={{ border: `1px solid ${tokens.border}`, borderRadius: 2, bgcolor: '#fff', p: 1.5, maxHeight: 300, overflowY: 'auto' }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
@@ -109,7 +117,7 @@ export function HistoryPanel({ inquiryId, title }: { inquiryId: string; title: s
                 {fDateTime(a.at)}
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
-                {a.method} | {a.by.name}
+                {a.method ? `${a.method} | ` : ''}{a.by.name}
               </Typography>
               {historyLines(a).length > 0 ? (
                 historyLines(a).map((line, i) => (
