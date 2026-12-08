@@ -73,7 +73,7 @@ export const HISTORY_ICON: Record<string, string> = { Call: 'mdi:phone', Email: 
 
 export function HistoryPanel({ inquiryId, title }: { inquiryId: string; title: string }) {
   const { data = [] } = useGetActivitiesQuery(inquiryId);
-  const items = data.filter((a) => ['Touchbase', 'Follow-up', 'Conversation'].includes(a.kind));
+  const items = data.filter((a) => ['touchbase', 'follow-up', 'conversation'].includes(String(a.kind).toLowerCase()));
   return (
     <Box sx={{ border: `1px solid ${tokens.border}`, borderRadius: 2, bgcolor: '#fff', p: 1.5, maxHeight: 300, overflowY: 'auto' }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
