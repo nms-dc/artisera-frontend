@@ -240,8 +240,8 @@ export type CertificatePlan = 'With Shipment' | 'Send Separately';
 export type PaymentStatus = 'Pending' | 'Advance' | 'Full Payment Received';
 export type ShipmentPriority = 'Normal' | 'Urgent' | 'Specify Date';
 export type OrderStatus = 'Preparation' | 'Packing' | 'Dispatched' | 'Delivered' | 'Received' | 'Certificates Pending';
-/** Dispatched and In Transit are one state. Delivered means the customer confirmed receipt. */
-export type ShipmentStatus = 'In Transit' | 'Delivered';
+/** Dispatched and In Transit are one state. Delivered = delivered by the courier. Received = the customer confirmed receipt. */
+export type ShipmentStatus = 'In Transit' | 'Delivered' | 'Received';
 export type SalePendingWith = 'RM email not received' | 'Order not created' | 'Awaiting customer confirmation' | 'Details incomplete';
 export type PackagingType = 'Crate (Wooden)' | 'Cardboard Box' | 'Tube' | 'Pallet';
 export type Courier = 'DHL' | 'FedEx' | 'BlueDart' | 'DTDC' | 'Other';
