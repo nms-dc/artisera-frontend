@@ -109,7 +109,7 @@ export default function MasterForm({ kind, id }: { kind: MasterKind; id: string 
                   f.setFieldValue('categoryId', v);
                   if (isArtist) f.setFieldValue('subcategoryId', '');
                 }}
-                options={catOptions}
+                options={isArtist ? [{ value: '', label: '— None —' }, ...catOptions] : catOptions}
                 error={Boolean(f.touched.categoryId && f.errors.categoryId)}
                 helper={f.touched.categoryId ? (f.errors.categoryId as string) : undefined}
               />
