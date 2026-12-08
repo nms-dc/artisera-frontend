@@ -19,7 +19,7 @@ import { tokens } from '@/core/theme/palette';
 import { fDate, fNum } from '@/lib/formatters';
 import { IncomingConsignmentsPanel } from '@/features/dashboard/components/IncomingConsignmentsPanel';
 import { useGetGalleryDashboardQuery } from '../api';
-import { CertificateTag, EntityLink } from './shared';
+import { CertificateTag, EntityLink, InquiryLink } from './shared';
 import type { OrderStatus } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
@@ -129,7 +129,7 @@ export default function GalleryDashboard() {
                 </TableCell>
                 <TableCell>{o.saleNumber}</TableCell>
                 <TableCell>
-                  {o.inquiry ? <EntityLink href={`/inquiries/${o.inquiry.id}`}>{o.inquiry.code}</EntityLink> : '—'}
+                  {o.inquiry ? <InquiryLink id={o.inquiry.id} code={o.inquiry.code} /> : '—'}
                 </TableCell>
                 <TableCell>{o.customer.name}</TableCell>
                 <TableCell>{fDate(o.orderDate)}</TableCell>
@@ -173,7 +173,7 @@ export default function GalleryDashboard() {
                   <EntityLink href={`/sales/${s.id}`}>{s.saleNumber}</EntityLink>
                 </TableCell>
                 <TableCell>
-                  {s.inquiry ? <EntityLink href={`/inquiries/${s.inquiry.id}`}>{s.inquiry.code}</EntityLink> : '—'}
+                  {s.inquiry ? <InquiryLink id={s.inquiry.id} code={s.inquiry.code} /> : '—'}
                 </TableCell>
                 <TableCell>{s.customerName}</TableCell>
                 <TableCell>{fDate(s.saleDate)}</TableCell>
@@ -186,7 +186,6 @@ export default function GalleryDashboard() {
                 </TableCell>
               </TableRow>
             ))}
-            
             {data && data.attentionSales.results.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} sx={{ textAlign: 'center', py: 3, color: tokens.muted }}>

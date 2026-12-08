@@ -20,7 +20,7 @@ import { useAuth } from '@/core/auth/useAuth';
 import { ORDER_STATUSES } from '@/lib/constants';
 import { fDate, fNum } from '@/lib/formatters';
 import { useGetGalleryCustomersQuery, useGetSalesQuery } from '../api';
-import { CertificateTag, EntityLink, ExportButton, FilterBar, toParams, useListFilters } from './shared';
+import { CertificateTag, EntityLink, InquiryLink, ExportButton, FilterBar, toParams, useListFilters } from './shared';
 import type { OrderStatus, SaleListParams } from '@/lib/types';
 
 function CreateOrderDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -136,7 +136,7 @@ export default function SalesList() {
                     <EntityLink href={`/sales/${s.id}`}>{s.saleNumber}</EntityLink>
                   </TableCell>
                   <TableCell>
-                    <EntityLink href={`/inquiries/${s.inquiry.id}`}>{s.inquiry.code}</EntityLink>
+                    <InquiryLink id={s.inquiry.id} code={s.inquiry.code} />
                   </TableCell>
                   <TableCell>{s.customer.name}</TableCell>
                   <TableCell>{s.rm?.name ?? '—'}</TableCell>

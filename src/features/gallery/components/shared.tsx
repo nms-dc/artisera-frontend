@@ -12,7 +12,8 @@ import Iconify from '@/core/ui/Iconify';
 import { tokens } from '@/core/theme/palette';
 import { downloadFile } from '@/core/api/download';
 import { handleSubmitError } from '@/core/ui/forms';
-import { MEDIA_ACCEPT, MEDIA_MAX_BYTES } from '@/lib/constants';
+import { MEDIA_ACCEPT, MEDIA_MAX_BYTES, GALLERY_ROLE } from '@/lib/constants';
+import { useAuth } from '@/core/auth/useAuth';
 import { fDateTime } from '@/lib/formatters';
 import type { LogEntry } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
@@ -124,6 +125,15 @@ export const EntityLink = ({ href, children }: { href: string; children: React.R
     {children}
   </NextLink>
 );
+
+/** Inquiry code: a link for users who can open the inquiry, plain text for the Gallery Manager (the BE only lets the assigned RM or Admin open it). */
+export function InquiryLink({ id, code }: { id: string; code: string }) {
+  const { user } = useAuth();
+  if (user?.role === GALLERY_ROLE) {
+    return <span style={{ color: tokens.ink, fontWeight: 700 }}>{code}</span>;
+  }
+  return <EntityLink href={`/inquiries/${id}`}>{code}</EntityLink>;
+}
 
 export function MediaDropzone({ onFiles, disabled }: { onFiles: (files: File[]) => void; disabled?: boolean }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
