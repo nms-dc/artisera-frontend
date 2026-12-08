@@ -30,7 +30,14 @@ const TAB_VALUES = ['products', 'packing', 'shipment', 'activity'];
 function OrderTabs({ order, sale, canEdit }: { order: OrderDetail; sale?: SaleDetail; canEdit: boolean }) {
   // A link such as /orders/<id>?tab=packing opens that tab directly (used by the dashboard and the lists).
   const requested = useSearchParams().get('tab') ?? '';
-  const [tab, setTab] = React.useState(TAB_VALUES.includes(requested) ? requested : 'products');
+  // No ?tab= in the link: open the tab that matches the order stage (real statuses: Preparation, Packing & Dispatch, Shipped, Delivered).
+  const status = String(order.status);
+  const stageTab = /packing/i.test(status)
+    ? 'packing'
+    : Boolean(order.shippedAt || order.receivedAt) || /shipped|dispatched|delivered|received/i.test(status)
+      ? 'activity'
+      : 'products';
+  const [tab, setTab] = React.useState(TAB_VALUES.includes(requested) ? requested : stageTab);
   React.useEffect(() => {
     if (TAB_VALUES.includes(requested)) setTab(requested);
   }, [requested]);
