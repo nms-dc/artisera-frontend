@@ -19,7 +19,7 @@ import { tokens } from '@/core/theme/palette';
 import { fDate, fNum } from '@/lib/formatters';
 import { IncomingConsignmentsPanel } from '@/features/dashboard/components/IncomingConsignmentsPanel';
 import { useGetGalleryDashboardQuery } from '../api';
-import { CertificateTag, EntityLink } from './shared';
+import { CertificateTag, EntityLink, InquiryLink } from './shared';
 import type { OrderStatus } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
@@ -73,6 +73,7 @@ export default function GalleryDashboard() {
     { label: 'Packing', value: c?.packingDispatch ?? 0, icon: 'mdi:package-variant', color: '#7C4DFF', bg: '#F0E8FF', href: ordersHref('Packing') },
     { label: 'Dispatched', value: c?.shipped ?? 0, icon: 'mdi:truck-outline', color: '#1665F5', bg: '#E8F1FF', href: ordersHref('Dispatched') },
     { label: 'Delivered', value: c?.delivered ?? 0, icon: 'mdi:check-circle', color: '#1E8E3E', bg: '#E4F7EA', href: ordersHref('Delivered') },
+    { label: 'Received', value: c?.customerReceived ?? 0, icon: 'mdi:email-check-outline', color: '#0E7490', bg: '#E0F4F8', href: ordersHref('Received') },
     {
       label: 'Certificates',
       sub: '(To be sent separately)',
@@ -128,7 +129,7 @@ export default function GalleryDashboard() {
                 </TableCell>
                 <TableCell>{o.saleNumber}</TableCell>
                 <TableCell>
-                  {o.inquiry ? <EntityLink href={`/inquiries/${o.inquiry.id}`}>{o.inquiry.code}</EntityLink> : '—'}
+                  {o.inquiry ? <InquiryLink id={o.inquiry.id} code={o.inquiry.code} /> : '—'}
                 </TableCell>
                 <TableCell>{o.customer.name}</TableCell>
                 <TableCell>{fDate(o.orderDate)}</TableCell>
@@ -172,7 +173,7 @@ export default function GalleryDashboard() {
                   <EntityLink href={`/sales/${s.id}`}>{s.saleNumber}</EntityLink>
                 </TableCell>
                 <TableCell>
-                  {s.inquiry ? <EntityLink href={`/inquiries/${s.inquiry.id}`}>{s.inquiry.code}</EntityLink> : '—'}
+                  {s.inquiry ? <InquiryLink id={s.inquiry.id} code={s.inquiry.code} /> : '—'}
                 </TableCell>
                 <TableCell>{s.customerName}</TableCell>
                 <TableCell>{fDate(s.saleDate)}</TableCell>
