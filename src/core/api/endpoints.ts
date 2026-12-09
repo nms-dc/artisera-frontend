@@ -67,6 +67,7 @@ export const endpoints = {
     shipped: (id: string) => `${gallery}/orders/${id}/shipped/`,
     customerReceived: (id: string) => `${gallery}/orders/${id}/customer-received/`,
     certificateSent: (id: string) => `${gallery}/orders/${id}/certificate-sent/`,
+    certificateSnooze: (id: string) => `${gallery}/orders/${id}/certificate-snooze/`,
   },
   galleryCustomers: `${gallery}/customers/`,
   shipments: { list: `${gallery}/shipments/`, export: `${gallery}/shipments/export/`, status: (id: string) => `${gallery}/shipments/${id}/status/` },

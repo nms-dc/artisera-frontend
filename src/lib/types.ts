@@ -219,6 +219,7 @@ export type NotificationType =
   | 'ORDER_SHIPPED'
   | 'ORDER_DELIVERED'
   | 'CERTIFICATE_SENT'
+  | 'CERTIFICATE_DUE'
   | 'SALE_EMAIL_SENT';
 export type AppNotification = {
   id: string;
@@ -376,6 +377,8 @@ export type OrderDetail = OrderRow & {
    shippedAt?: string | null;
   /** Customer confirmed receipt (separate from Delivered by courier). */
   customerReceivedAt?: string | null;
+  certificateDueDate?: string | null;
+  certificateSnoozes?: CertificateSnooze[];
 };
 
 export type OrderProductsPatch = { readyForPacking: boolean; products: { id: string; photoVideoUploaded: boolean }[] };
@@ -415,10 +418,26 @@ export type CertificateRow = {
   sentSeparately: boolean;
   dispatched: boolean;
   sentAt: string | null;
+  /** Dispatch date + 7 days (only while the certificate is still to be sent separately). */
+  dueDate?: string | null;
+  overdue?: boolean;
+  daysOverdue?: number;
+  snoozeCount?: number;
+  lastSnoozeReason?: string | null;
 };
+
+export type CertificateSnooze = {
+  dueDate: string;
+  previousDueDate: string | null;
+  reason: string | null;
+  by: { id: string; name: string } | null;
+  at: string;
+};
+export type CertificateSnoozeInput = { id: string; dueDate: string; reason?: string };
 
 export type DateRangeParams = { from?: string; to?: string };
 export type GalleryListParams = DateRangeParams & { customerId?: string; q?: string; page?: number; pageSize?: number };
+export type CertificateListParams = GalleryListParams & { due?: 'overdue' | 'today' | 'upcoming' };
 export type SaleListParams = GalleryListParams & { orderStatus?: OrderStatus | 'none'; certificateStatus?: 'pending' | 'sent' | 'with-shipment' };
 export type OrderListParams = GalleryListParams & { status?: OrderStatus };
 export type ShipmentListParams = GalleryListParams & { courier?: Courier; status?: ShipmentStatus };
@@ -437,7 +456,7 @@ export type IncomingConsignment = {
 };
 export type IncomingConsignments = { count: number; results: IncomingConsignment[] };
 export type GalleryDashboard = {
-  cards: { preparation: number; packingDispatch: number; shipped: number; delivered: number; customerReceived?: number; certificatesPending: number };
+  cards: { preparation: number; packingDispatch: number; shipped: number; delivered: number; customerReceived?: number; certificatesPending: number; certificatesDueToday?: number; certificatesOverdue?: number };
   attentionOrders: { count: number; results: OrderRow[] };
   attentionSales: { count: number; results: AttentionSale[] };
   incomingConsignments?: IncomingConsignments;
