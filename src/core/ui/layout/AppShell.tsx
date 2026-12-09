@@ -48,6 +48,7 @@ const ADMIN_NAV: NavItem[] = [
     children: [
       { title: 'Inquiry Summary', path: '/reports/inquiry-summary' },
       { title: 'Inquiry Detail', path: '/reports/inquiry-detail' },
+      { title: 'Customer History', path: '/reports/customer-history' },
     ],
   },
 ];
@@ -75,6 +76,7 @@ const RM_NAV: NavItem[] = [
     children: [
       { title: 'Inquiry Summary', path: '/reports/inquiry-summary' },
       { title: 'Inquiry Detail', path: '/reports/inquiry-detail' },
+      { title: 'Customer History', path: '/reports/customer-history' },
     ],
   },
 ];
