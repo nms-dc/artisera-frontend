@@ -23,7 +23,7 @@ import { CertificateTag, EntityLink, InquiryLink } from './shared';
 import type { OrderStatus } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
-type CardSpec = { label: string; sub?: string; value: number; icon: string; color: string; bg: string; href: string };
+type CardSpec = { label: string; sub?: string; extra?: { text: string; alert?: boolean }; value: number; icon: string; color: string; bg: string; href: string };
 
 function StatCard({ spec, onOpen }: { spec: CardSpec; onOpen: (href: string) => void }) {
   // The whole card is the link (same as the RM and Admin dashboards). A `_` timestamp makes the list flash on every click.
@@ -53,6 +53,11 @@ function StatCard({ spec, onOpen }: { spec: CardSpec; onOpen: (href: string) => 
           </Typography>
           {spec.sub && <Typography variant="caption">{spec.sub}</Typography>}
           <Typography sx={{ fontSize: 28, fontWeight: 800, color: tokens.ink, lineHeight: 1.2 }}>{spec.value}</Typography>
+          {spec.extra && (
+            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: spec.extra.alert ? '#D32F2F' : tokens.muted }}>
+              {spec.extra.text}
+            </Typography>
+          )}
         </Box>
       </Stack>
     </Box>
@@ -81,7 +86,8 @@ export default function GalleryDashboard() {
       icon: 'mdi:file-certificate-outline',
       color: '#D32F2F',
       bg: '#FFE9EC',
-      href: '/certificates',
+      extra: { text: `${c?.certificatesDueToday ?? 0} due today · ${c?.certificatesOverdue ?? 0} overdue`, alert: (c?.certificatesOverdue ?? 0) > 0 },
+      href: (c?.certificatesOverdue ?? 0) > 0 ? '/certificates?due=overdue' : '/certificates',
     },
   ];
 

@@ -17,8 +17,8 @@ import { fDateTime } from '@/lib/formatters';
 import type { LogEntry } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
-export type ListFilters = { from: string; to: string; customerId: string; status: string; certificate: string; courier: string; q: string };
-export const emptyFilters: ListFilters = { from: '', to: '', customerId: '', status: '', certificate: '', courier: '', q: '' };
+export type ListFilters = { from: string; to: string; customerId: string; status: string; certificate: string; courier: string; due: string; q: string };
+export const emptyFilters: ListFilters = { from: '', to: '', customerId: '', status: '', certificate: '', courier: '', due: '', q: '' };
 
 export function useListFilters(initial: Partial<ListFilters> = {}) {
   const [draft, setDraft] = React.useState<ListFilters>(() => ({ ...emptyFilters, ...initial }));
@@ -33,7 +33,7 @@ export function useListFilters(initial: Partial<ListFilters> = {}) {
 }
 
 type Option = { value: string; label: string };
-type SelectSpec = { key: 'customerId' | 'status' | 'certificate' | 'courier'; label: string; all: string; options: Option[]; width?: number };
+type SelectSpec = { key: 'customerId' | 'status' | 'certificate' | 'courier' | 'due'; label: string; all: string; options: Option[]; width?: number };
 
 export function FilterBar({
   filters,

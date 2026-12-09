@@ -33,6 +33,7 @@ const ICON: Record<NotificationType, { icon: string; color: string }> = {
   SALE_EMAIL_SENT: { icon: 'mdi:email-outline', color: '#1665F5' },
   ORDER_SHIPPED: { icon: 'mdi:truck-check-outline', color: '#1665F5' },
   CERTIFICATE_SENT: { icon: 'mdi:certificate-outline', color: '#7C4DFF' },
+  CERTIFICATE_DUE: { icon: 'mdi:file-clock-outline', color: '#D32F2F' },
   ORDER_CREATED: { icon: 'mdi:clipboard-list-outline', color: '#F59E0B' },
   ORDER_DELIVERED: { icon: 'mdi:check-circle-outline', color: '#1E8E3E' },
 };

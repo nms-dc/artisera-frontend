@@ -1,11 +1,12 @@
 import { apiSlice } from '@/store/apiSlice';
 import { endpoints } from '@/core/api/endpoints';
 import type {
+  CertificateListParams,
   CertificateRow,
+  CertificateSnoozeInput,
   DateRangeParams,
   DispatchInput,
   GalleryDashboard,
-  GalleryListParams,
   LogEntry,
   MediaKind,
   OrderDetail,
@@ -122,7 +123,11 @@ export const galleryApi = apiSlice.injectEndpoints({
       query: ({ id, status }) => ({ url: endpoints.shipments.status(id), method: 'PATCH', data: { status } }),
       invalidatesTags: () => invalidateAll(),
     }),
-    getCertificates: b.query<Paginated<CertificateRow>, GalleryListParams>({
+    setCertificateSnooze: b.mutation<OrderDetail, CertificateSnoozeInput>({
+      query: ({ id, ...data }) => ({ url: endpoints.orders.certificateSnooze(id), method: 'POST', data }),
+      invalidatesTags: (_r, _e, { id }) => [{ type: 'Order', id }, { type: 'Order', id: `log-${id}` }, ...invalidateAll()],
+    }),
+    getCertificates: b.query<Paginated<CertificateRow>, CertificateListParams>({
       query: (params) => ({ url: endpoints.certificates.list, params: query(params) }),
       providesTags: [{ type: 'Certificate', id: 'LIST' }],
     }),
@@ -150,6 +155,7 @@ export const {
   useSetOrderShippedMutation,
   useSetOrderCustomerReceivedMutation,
   useSetCertificateSentMutation,
+  useSetCertificateSnoozeMutation,
   useGetShipmentsQuery,
   useUpdateShipmentStatusMutation,
   useGetCertificatesQuery,

@@ -10,11 +10,11 @@ import { useSnackbar } from 'notistack';
 import Iconify from '@/core/ui/Iconify';
 import { handleSubmitError } from '@/core/ui/forms';
 import { tokens } from '@/core/theme/palette';
-import { todayDay } from '@/lib/dates';
 import { useGetOrderActivitiesQuery, useSetCertificateSentMutation, useSetOrderReceivedMutation, useSetOrderCustomerReceivedMutation } from '../../api';
 import { Timeline } from '../shared';
 import type { OrderDetail } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
+import { CertificateDueInfo } from '../CertificateSnoozeDialog';
 
 type MilestoneProps = {
   icon: string;
@@ -38,7 +38,6 @@ function Milestone({ icon, tint, title, text, label, checked, date, disabled, mi
   React.useEffect(() => setDay(saved), [saved]);
   const stamp = (value: string) => (value ? new Date(`${value}T12:00`).toISOString() : '');
   const problem = (value: string) => {
-    if (value > todayDay()) return `${label} date cannot be in the future.`;
     if (value && min && value < min) return `${label} date cannot be before the dispatch date.`;
     return null;
   };
@@ -73,7 +72,7 @@ function Milestone({ icon, tint, title, text, label, checked, date, disabled, mi
           if (checked) submit(true, e.target.value);
         }}
         sx={{ width: 170, flexShrink: 0 }}
-        inputProps={{ 'aria-label': `${label} date`, max: todayDay(), min }}
+        inputProps={{ 'aria-label': `${label} date`, min }}
       />
     </Stack>
   );
@@ -129,19 +128,22 @@ export function ActivityTab({ order, canEdit }: { order: OrderDetail; canEdit: b
         }
       />
       {order.certificateSeparately && (
-        <Milestone
-          icon="mdi:file-document-outline"
-          tint="#F1EBFF"
-          title="Certificate Sent"
-          text="Mark this when the certificate for this order has been sent separately (to be sent based on RM selection)."
-          label="Certificate Sent"
-          checked={Boolean(order.certificateSentAt)}
-          date={order.certificateSentAt}
-          disabled={!canEdit}
-          onChange={(sent, date) =>
-            run(setSent({ id: order.id, sent, date: date || undefined }).unwrap(), sent ? 'Certificate marked as sent.' : 'Certificate marked as not sent.')
-          }
-        />
+        <>
+          <Milestone
+            icon="mdi:file-document-outline"
+            tint="#F1EBFF"
+            title="Certificate Sent"
+            text="Mark this when the certificate for this order has been sent separately (to be sent based on RM selection)."
+            label="Certificate Sent"
+            checked={Boolean(order.certificateSentAt)}
+            date={order.certificateSentAt}
+            disabled={!canEdit}
+            onChange={(sent, date) =>
+              run(setSent({ id: order.id, sent, date: date || undefined }).unwrap(), sent ? 'Certificate marked as sent.' : 'Certificate marked as not sent.')
+            }
+          />
+          <CertificateDueInfo order={order} canEdit={canEdit} />
+        </>
       )}
     </Stack>
   );

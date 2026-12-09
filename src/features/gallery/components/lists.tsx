@@ -3,21 +3,26 @@
 import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useSnackbar } from 'notistack';
 import { HighlightFrame, PageHeader, Pager, Pill, QueryState, tableWrap, usePageReset, usePaging } from '@/core/ui/common';
 import { endpoints } from '@/core/api/endpoints';
+import { tokens } from '@/core/theme/palette';
 import { useAuth } from '@/core/auth/useAuth';
 import { handleSubmitError } from '@/core/ui/forms';
 import { COURIERS, ORDER_STATUSES, SHIPMENT_STATUSES, SHIPMENT_STATUS_LABEL } from '@/lib/constants';
 import { fDate, fDateTime, fNum } from '@/lib/formatters';
 import { toOptions } from '@/lib/options';
+import { todayDay } from '@/lib/dates';
+import Iconify from '@/core/ui/Iconify';
 import {
   useGetCertificatesQuery,
   useGetGalleryCustomersQuery,
@@ -27,7 +32,9 @@ import {
   useUpdateShipmentStatusMutation,
 } from '../api';
 import { CertificateTag, EntityLink, ExportButton, FilterBar, YesNo, toParams, useListFilters } from './shared';
-import type { Courier, OrderStatus, ShipmentStatus } from '@/lib/types';
+import { CertificateSnoozeDialog } from './CertificateSnoozeDialog';
+import type { SnoozeTarget } from './CertificateSnoozeDialog';
+import type { CertificateListParams, Courier, OrderStatus, ShipmentStatus } from '@/lib/types';
 
 function ListCard({ title, count, exportButton, children }: { title: string; count: number; exportButton: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -229,13 +236,21 @@ export function CertificatesList() {
   const { can } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
   // Opened from an order's "Send Certificate" button with ?q=<order number>, so the order is already filtered.
-  const controller = useListFilters({ q: useSearchParams().get('q') ?? '' });
+  const search = useSearchParams();
+  const controller = useListFilters({ q: search.get('q') ?? '', due: search.get('due') ?? '' });
   const { applied } = controller;
   const paging = usePaging(10);
   usePageReset(paging.setPage, JSON.stringify(applied));
   const customers = useCustomerOptions();
   const [setSent] = useSetCertificateSentMutation();
-  const { data, isFetching, error } = useGetCertificatesQuery({ ...toParams(applied), page: paging.page, pageSize: paging.size });
+  const [snoozeTarget, setSnoozeTarget] = React.useState<SnoozeTarget | null>(null);
+  const { data, isFetching, error } = useGetCertificatesQuery({
+    ...toParams(applied),
+    due: (applied.due || undefined) as CertificateListParams['due'],
+    page: paging.page,
+    pageSize: paging.size,
+  });
+  const today = todayDay();
   const rows = data?.results ?? [];
   const change = async (id: string, sent: boolean) => {
     try {
@@ -253,25 +268,37 @@ export function CertificatesList() {
         filters={controller.draft}
         controller={controller}
         placeholder="Search by Order No, Sale No, Customer..."
-        specs={[{ key: 'customerId', label: 'Customer', all: 'All', options: customers }]}
+        specs={[
+          { key: 'customerId', label: 'Customer', all: 'All', options: customers },
+          {
+            key: 'due',
+            label: 'Due',
+            all: 'All',
+            options: [
+              { value: 'overdue', label: 'Overdue' },
+              { value: 'today', label: 'Due today' },
+              { value: 'upcoming', label: 'Upcoming' },
+            ],
+          },
+        ]}
       />
       <HighlightFrame match="list" scroll={false}>
         <ListCard
           title="Certificates"
           count={data?.count ?? 0}
-          exportButton={<ExportButton url={endpoints.certificates.export} params={toParams(applied)} filename="certificates.csv" />}
+          exportButton={<ExportButton url={endpoints.certificates.export} params={{ ...toParams(applied), due: applied.due || undefined }} filename="certificates.csv" />}
         >
           <Box sx={tableWrap}>
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  {['#', 'Order Number', 'Sale Number', 'Customer', 'RM', 'Dispatch Date', 'Sent Separately?', 'Certificate Dispatched'].map((h) => (
+                  {['#', 'Order Number', 'Sale Number', 'Customer', 'RM', 'Dispatch Date', 'Due Date', 'Sent Separately?', 'Certificate Dispatched', 'Action'].map((h) => (
                     <TableCell key={h}>{h}</TableCell>
                   ))}
                 </TableRow>
               </TableHead>
               <TableBody>
-                <QueryState loading={isFetching && !data} error={error} empty={!isFetching && rows.length === 0} colSpan={8} emptyText="No certificates found." />
+                <QueryState loading={isFetching && !data} error={error} empty={!isFetching && rows.length === 0} colSpan={10} emptyText="No certificates found." />
                 {rows.map((c, n) => (
                   <TableRow key={c.id} hover sx={{ opacity: isFetching ? 0.6 : 1 }}>
                     <TableCell>{(paging.page - 1) * paging.size + n + 1}</TableCell>
@@ -282,6 +309,40 @@ export function CertificatesList() {
                     <TableCell>{c.customerName}</TableCell>
                     <TableCell>{c.rmName ?? '—'}</TableCell>
                     <TableCell>{fDate(c.dispatchDate)}</TableCell>
+                    <TableCell sx={{ minWidth: 150 }}>
+                      {c.sentSeparately && !c.dispatched && c.dueDate ? (
+                        <>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight: 600,
+                              color: c.overdue ?? c.dueDate.slice(0, 10) < today ? '#D32F2F' : c.dueDate.slice(0, 10) === today ? '#B7791F' : 'inherit',
+                            }}
+                          >
+                            {fDate(c.dueDate)}
+                          </Typography>
+                          {(c.overdue ?? c.dueDate.slice(0, 10) < today) && (
+                            <Typography variant="caption" sx={{ color: '#D32F2F' }}>
+                              Overdue{c.daysOverdue ? ` by ${c.daysOverdue} ${c.daysOverdue === 1 ? 'day' : 'days'}` : ''}
+                            </Typography>
+                          )}
+                          {!(c.overdue ?? c.dueDate.slice(0, 10) < today) && c.dueDate.slice(0, 10) === today && (
+                            <Typography variant="caption" sx={{ color: '#B7791F' }}>
+                              Due today
+                            </Typography>
+                          )}
+                          {Boolean(c.snoozeCount) && (
+                            <Tooltip title={c.lastSnoozeReason ? `Last reason: ${c.lastSnoozeReason}` : 'No reason given'}>
+                              <Typography variant="caption" sx={{ display: 'block', color: tokens.muted }}>
+                                Snoozed {c.snoozeCount}x{c.lastSnoozeReason ? ` · ${c.lastSnoozeReason}` : ''}
+                              </Typography>
+                            </Tooltip>
+                          )}
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </TableCell>
                     <TableCell>
                       <YesNo value={c.sentSeparately} />
                     </TableCell>
@@ -302,6 +363,20 @@ export function CertificatesList() {
                         <YesNo value={c.dispatched} />
                       )}
                     </TableCell>
+                    <TableCell>
+                      {c.sentSeparately && !c.dispatched && c.dueDate && can('certificates', 'edit') ? (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<Iconify icon="mdi:clock-outline" width={16} />}
+                          onClick={() => setSnoozeTarget({ id: c.orderId, orderNumber: c.orderNumber, dueDate: c.dueDate })}
+                        >
+                          Snooze
+                        </Button>
+                      ) : (
+                        '—'
+                      )}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -310,6 +385,7 @@ export function CertificatesList() {
           <Pager paging={paging} total={data?.count ?? 0} noun="certificates" />
         </ListCard>
       </HighlightFrame>
+      <CertificateSnoozeDialog target={snoozeTarget} onClose={() => setSnoozeTarget(null)} />
     </Box>
   );
 }
