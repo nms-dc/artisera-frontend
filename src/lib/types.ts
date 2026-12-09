@@ -462,3 +462,43 @@ export type GalleryDashboard = {
   incomingConsignments?: IncomingConsignments;
 };
 export type LogEntry = { id: string; title: string; text: string; by: UserSummary; at: string };
+export type CustomerHistoryFilters = { from?: string; to?: string; rmId?: string; customerType?: CustomerType; status?: InquiryStatus };
+export type CustomerHistoryParams = CustomerHistoryFilters & { search?: string; ordering?: string; page?: number; pageSize?: number };
+export type CustomerHistoryRow = {
+  customerId: string;
+  code: string;
+  name: string;
+  customerType: CustomerType;
+  rm: { id: string; name: string } | null;
+  location?: string | null;
+  totalInquiries: number;
+  open: number;
+  won: number;
+  lost: number;
+  nurture: number;
+  winRate: number | null;
+  totalRevenue: number;
+  avgDealValue: number | null;
+  largestDeal: number | null;
+  firstInquiryAt: string | null;
+  lastActivityAt: string | null;
+  daysSinceLastActivity: number | null;
+  ordersCount: number;
+  lastOrderAt: string | null;
+  dormant: boolean;
+};
+export type CustomerHistorySummary = {
+  funnel: { inquiries: number; touchbase: number; active: number; won: number };
+  topCustomers: { customerId: string; name: string; revenue: number }[];
+  revenueByType: { customerType: string; revenue: number }[];
+  dormantCount: number;
+};
+export type CustomerHistoryReport = { count: number; page: number; pageSize: number; summary: CustomerHistorySummary; results: CustomerHistoryRow[] };
+export type CustomerTimelineKind = 'Inquiry' | 'Status' | 'Touchbase' | 'Sale' | 'Order' | 'Delivery';
+export type CustomerHistoryDetail = {
+  customer: { id: string; code: string; name: string; customerType: CustomerType };
+  totals: { totalInquiries: number; won: number; lost: number; totalRevenue: number };
+  inquiries: { id: string; code: string; status: InquiryStatus; value: number; rm: string | null; createdAt: string; closedAt: string | null }[];
+  revenueByMonth: { month: string; revenue: number }[];
+  timeline: { at: string; kind: CustomerTimelineKind; title: string; by: string | null }[];
+};

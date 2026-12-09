@@ -44,6 +44,9 @@ export const endpoints = {
     inquirySummary: `${crm}/reports/inquiry-summary/`,
     inquiryDetail: `${crm}/reports/inquiry-detail/`,
     inquiryDetailExport: `${crm}/reports/inquiry-detail/export/`,
+    customerHistory: `${crm}/reports/customer-history/`,
+    customerHistoryExport: `${crm}/reports/customer-history/export/`,
+    customerHistoryDetail: (id: string) => `${crm}/reports/customer-history/${id}/`,
   },
   sales: {
     list: `${gallery}/sales/`,

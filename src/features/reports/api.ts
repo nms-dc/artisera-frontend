@@ -1,6 +1,6 @@
 import { apiSlice } from '@/store/apiSlice';
 import { endpoints } from '@/core/api/endpoints';
-import type { Inquiry, InquirySummaryReport, Paginated, ReportFilters } from '@/lib/types';
+import type { CustomerHistoryDetail, CustomerHistoryParams, CustomerHistoryReport, Inquiry, InquirySummaryReport, Paginated, ReportFilters } from '@/lib/types';
 
 export type DetailReportParams = ReportFilters & { q?: string; page?: number; pageSize?: number };
 
@@ -14,6 +14,14 @@ export const reportsApi = apiSlice.injectEndpoints({
       query: (params) => ({ url: endpoints.reports.inquiryDetail, params: params as Record<string, unknown> }),
       providesTags: [{ type: 'Report', id: 'ALL' }],
     }),
+    getCustomerHistory: b.query<CustomerHistoryReport, CustomerHistoryParams>({
+      query: (params) => ({ url: endpoints.reports.customerHistory, params: params as Record<string, unknown> }),
+      providesTags: [{ type: 'Report', id: 'ALL' }],
+    }),
+    getCustomerHistoryDetail: b.query<CustomerHistoryDetail, string>({
+      query: (id) => ({ url: endpoints.reports.customerHistoryDetail(id) }),
+      providesTags: [{ type: 'Report', id: 'ALL' }],
+    }),
   }),
 });
-export const { useGetInquirySummaryQuery, useGetInquiryDetailReportQuery } = reportsApi;
+export const { useGetInquirySummaryQuery, useGetInquiryDetailReportQuery, useGetCustomerHistoryQuery, useGetCustomerHistoryDetailQuery } = reportsApi;
