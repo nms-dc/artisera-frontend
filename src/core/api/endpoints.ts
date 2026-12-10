@@ -40,6 +40,11 @@ export const endpoints = {
   },
   notifications: { list: `${crm}/notifications/`, read: (id: string) => `${crm}/notifications/${id}/read/`, readAll: `${crm}/notifications/read-all/` },
   dashboard: { admin: `${crm}/dashboard/admin/`, rm: `${crm}/dashboard/rm/`, gallery: `${gallery}/dashboard/` },
+  emails: {
+    list: `${gallery}/emails/`,
+    send: (id: string) => `${gallery}/emails/${id}/send/`,
+    override: (id: string) => `${gallery}/emails/${id}/override/`,
+  },
   reports: {
     inquirySummary: `${crm}/reports/inquiry-summary/`,
     inquiryDetail: `${crm}/reports/inquiry-detail/`,
