@@ -6,6 +6,8 @@ import type {
   CertificateSnoozeInput,
   DateRangeParams,
   DispatchInput,
+  EmailListParams,
+  EmailRow,
   GalleryDashboard,
   LogEntry,
   MediaKind,
@@ -123,6 +125,18 @@ export const galleryApi = apiSlice.injectEndpoints({
       query: ({ id, status }) => ({ url: endpoints.shipments.status(id), method: 'PATCH', data: { status } }),
       invalidatesTags: () => invalidateAll(),
     }),
+    getEmails: b.query<Paginated<EmailRow>, EmailListParams>({
+      query: (params) => ({ url: endpoints.emails.list, params: params as Record<string, unknown> }),
+      providesTags: [{ type: 'Email', id: 'LIST' }],
+    }),
+    sendEmail: b.mutation<EmailRow, string>({
+      query: (id) => ({ url: endpoints.emails.send(id), method: 'POST' }),
+      invalidatesTags: [{ type: 'Email', id: 'LIST' }],
+    }),
+    overrideEmail: b.mutation<EmailRow, { id: string; reason?: string }>({
+      query: ({ id, ...data }) => ({ url: endpoints.emails.override(id), method: 'POST', data }),
+      invalidatesTags: [{ type: 'Email', id: 'LIST' }],
+    }),
     setCertificateSnooze: b.mutation<OrderDetail, CertificateSnoozeInput>({
       query: ({ id, ...data }) => ({ url: endpoints.orders.certificateSnooze(id), method: 'POST', data }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Order', id }, { type: 'Order', id: `log-${id}` }, ...invalidateAll()],
@@ -156,6 +170,9 @@ export const {
   useSetOrderCustomerReceivedMutation,
   useSetCertificateSentMutation,
   useSetCertificateSnoozeMutation,
+  useGetEmailsQuery,
+  useSendEmailMutation,
+  useOverrideEmailMutation,
   useGetShipmentsQuery,
   useUpdateShipmentStatusMutation,
   useGetCertificatesQuery,

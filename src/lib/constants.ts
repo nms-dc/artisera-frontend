@@ -37,6 +37,8 @@ export const CERTIFICATE_PLANS: { value: CertificatePlan; label: string; hint: s
 export const PAYMENT_STATUSES: PaymentStatus[] = ['Pending', 'Advance', 'Full Payment Received'];
 export const SHIPMENT_PRIORITIES: ShipmentPriority[] = ['Normal', 'Urgent', 'Specify Date'];
 export const ORDER_STATUSES: OrderStatus[] = ['Preparation', 'Packing', 'Dispatched', 'Delivered', 'Received', 'Certificates Pending'];
+export const EMAIL_EVENTS: Record<string, string> = { SALE_WON: 'Sale won', CERTIFICATE_DUE: 'Certificate due' };
+export const EMAIL_STATUSES = ['Pending', 'Sent', 'Failed', 'Overridden'] as const;
 export const SHIPMENT_STATUSES: ShipmentStatus[] = ['In Transit', 'Delivered', 'Received'];
 export const SHIPMENT_STATUS_LABEL: Record<ShipmentStatus, string> = {
   'In Transit': 'Dispatched / In Transit',
@@ -80,6 +82,9 @@ export const PILL: Record<string, { bg: string; fg: string }> = {
   'With Artist': { bg: '#FFF1D6', fg: '#B26A00' },
   Commission: { bg: '#EADCFF', fg: '#6B3FC4' },
   Pending: { bg: '#E7EAF0', fg: '#4B5876' },
+  Sent: { bg: '#CFF0D8', fg: '#14732F' },
+  Failed: { bg: '#FFE1E6', fg: '#C62828' },
+  Overridden: { bg: '#FFF1D6', fg: '#B26A00' },
   'Full Payment Received': { bg: '#DDF5E3', fg: '#1E8E3E' },
   Advance: { bg: '#FFF1D6', fg: '#B26A00' },
   Received: { bg: '#DDF5E3', fg: '#1E8E3E' },

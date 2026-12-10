@@ -437,6 +437,23 @@ export type CertificateSnoozeInput = { id: string; dueDate: string; reason?: str
 
 export type DateRangeParams = { from?: string; to?: string };
 export type GalleryListParams = DateRangeParams & { customerId?: string; q?: string; page?: number; pageSize?: number };
+export type EmailStatus = 'Pending' | 'Sent' | 'Failed' | 'Overridden';
+export type EmailRow = {
+  id: string;
+  event: string;
+  recipient: string;
+  subject?: string | null;
+  status: EmailStatus;
+  relatedType?: 'sale' | 'order' | 'inquiry' | 'customer' | string | null;
+  relatedId?: string | null;
+  sentBy?: { id: string; name: string } | null;
+  overriddenBy?: { id: string; name: string } | null;
+  createdAt: string;
+  sentAt: string | null;
+  error?: string | null;
+};
+export type EmailListParams = { event?: string; status?: EmailStatus; page?: number; pageSize?: number };
+
 export type CertificateListParams = GalleryListParams & { due?: 'overdue' | 'today' | 'upcoming' };
 export type SaleListParams = GalleryListParams & { orderStatus?: OrderStatus | 'none'; certificateStatus?: 'pending' | 'sent' | 'with-shipment' };
 export type OrderListParams = GalleryListParams & { status?: OrderStatus };

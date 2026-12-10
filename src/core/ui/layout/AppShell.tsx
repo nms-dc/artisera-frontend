@@ -28,6 +28,7 @@ const ADMIN_NAV: NavItem[] = [
   { title: 'Inquiries', icon: 'mdi:file-document-outline', path: '/inquiries', perm: ['inquiries', 'view'] },
   { title: 'Customers', icon: 'mdi:account-outline', path: '/customers', perm: ['customers', 'view'] },
   { title: 'Orders', icon: 'mdi:email-outline', path: '/orders', perm: ['orders', 'view'] },
+  { title: 'Emails', icon: 'mdi:email-fast-outline', path: '/emails', perm: ['orders', 'view'] },
   {
     title: 'Masters',
     icon: 'mdi:database-outline',
@@ -86,6 +87,7 @@ const GALLERY_NAV: NavItem[] = [
   { title: 'Orders', icon: 'mdi:email-outline', path: '/orders', perm: ['orders', 'view'] },
   { title: 'Shipments', icon: 'mdi:truck-outline', path: '/shipments', perm: ['shipments', 'view'] },
   { title: 'Certificates', icon: 'mdi:shield-star-outline', path: '/certificates', perm: ['certificates', 'view'] },
+  { title: 'Emails', icon: 'mdi:email-fast-outline', path: '/emails', perm: ['orders', 'view'] },
 ];
 
 const HEADER_H = 56;
