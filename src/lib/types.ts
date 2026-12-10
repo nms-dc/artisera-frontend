@@ -498,7 +498,7 @@ export type CustomerTimelineKind = 'Inquiry' | 'Status' | 'Touchbase' | 'Sale' |
 export type CustomerHistoryDetail = {
   customer: { id: string; code: string; name: string; customerType: CustomerType };
   totals: { totalInquiries: number; won: number; lost: number; totalRevenue: number };
-  inquiries: { id: string; code: string; status: InquiryStatus; value: number; rm: string | null; createdAt: string; closedAt: string | null }[];
+  inquiries: { id: string; code: string; status: InquiryStatus; value: number | null; rm: string | null; createdAt: string; closedAt: string | null }[];
   revenueByMonth: { month: string; revenue: number }[];
   timeline: { at: string; kind: CustomerTimelineKind; title: string; by: string | null }[];
 };

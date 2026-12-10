@@ -61,7 +61,7 @@ export default function CustomerHistoryReport() {
   const [openId, setOpenId] = React.useState<string | null>(null);
   usePageReset(paging.setPage, JSON.stringify([filters, dq, ordering]));
 
-  const { data, isFetching, error } = useGetCustomerHistoryQuery({ ...filters, search: dq, ordering, page: paging.page, pageSize: paging.size });
+  const { data, isFetching, error } = useGetCustomerHistoryQuery({ ...filters, search: dq || undefined, ordering: ordering || undefined, page: paging.page, pageSize: paging.size });
   const rows = data?.results ?? [];
   const s = data?.summary;
 
@@ -70,7 +70,7 @@ export default function CustomerHistoryReport() {
 
   const exportXlsx = async () => {
     try {
-      await downloadFile(endpoints.reports.customerHistoryExport, { ...filters, search: dq, ordering }, `customer-history-${format(new Date(), 'yyyyMMdd')}.xlsx`);
+      await downloadFile(endpoints.reports.customerHistoryExport, { ...filters, search: dq || undefined, ordering: ordering || undefined }, `customer-history-${format(new Date(), 'yyyyMMdd')}.xlsx`);
     } catch (e) {
       enqueueSnackbar(handleSubmitError(e), { variant: 'error' });
     }
