@@ -116,7 +116,7 @@ export default function AdminDashboard() {
           <KpiCard
             href="/orders?status=Received"
             label="Orders Received"
-            value={k?.ordersReceived ?? 0}
+            value={k?.ordersReceived ?? k?.customerReceived ?? 0}
             sub="Confirmed by customer"
             icon="mdi:email-check-outline"
             tone="green"

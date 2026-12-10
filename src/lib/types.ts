@@ -161,6 +161,7 @@ export type AdminDashboard = {
     pipelineValue: number;
     lostCount: number;
     ordersReceived?: number;
+    customerReceived?: number;
   };
   bySource: { source: Source; count: number }[];
   byType: { type: InquiryType; count: number }[];
@@ -190,6 +191,7 @@ export type RmDashboard = {
     pipeline: { count: number; value: number };
     lost: { count: number; value: number };
     ordersReceived?: number;
+    customerReceived?: number;
   };
   incomingConsignments?: IncomingConsignments;
 };

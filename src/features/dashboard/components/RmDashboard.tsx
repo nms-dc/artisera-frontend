@@ -113,7 +113,7 @@ export default function RmDashboard({ rmId, readOnly }: { rmId?: string; readOnl
           icon="mdi:truck-delivery-outline"
           tone="blue"
         />
-        <KpiCard label="Orders Received" value={k?.ordersReceived ?? 0} sub="Confirmed by customer" icon="mdi:email-check-outline" tone="green" />
+        <KpiCard label="Orders Received" value={k?.ordersReceived ?? k?.customerReceived ?? 0} sub="Confirmed by customer" icon="mdi:email-check-outline" tone="green" />
         <KpiCard
           href={`${base}?tab=lost&highlight=list`}
           label="Lost"
