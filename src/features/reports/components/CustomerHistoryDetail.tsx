@@ -37,12 +37,12 @@ const monthLabel = (m: string) => {
   }
 };
 
-export function JourneyStrip({ items }: { items: { id: string; code: string; status: InquiryStatus; value: number }[] }) {
+export function JourneyStrip({ items }: { items: { id: string; code: string; status: InquiryStatus; value: number | null }[] }) {
   return (
     <Box>
       <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
         {items.map((i) => (
-          <Tooltip key={i.id} title={`${i.code} · ${i.status} · ${fINR(i.value)}`}>
+          <Tooltip key={i.id} title={`${i.code} · ${i.status} · ${fINR(i.value ?? undefined)}`}>
             <Box component={NextLink} href={`/inquiries/${i.id}`} sx={{ width: 28, height: 18, borderRadius: 0.5, bgcolor: stripColor(i.status), display: 'block' }} />
           </Tooltip>
         ))}
@@ -153,7 +153,7 @@ export default function CustomerHistoryDetail({ customerId, onClose }: { custome
                       <TableCell>
                         <Pill label={i.status} />
                       </TableCell>
-                      <TableCell>{fNum(i.value)}</TableCell>
+                      <TableCell>{fNum(i.value ?? undefined)}</TableCell>
                       <TableCell>{i.rm ?? '—'}</TableCell>
                       <TableCell>{fDate(i.createdAt)}</TableCell>
                       <TableCell>{fDate(i.closedAt)}</TableCell>
