@@ -23,6 +23,8 @@ export const CUSTOMER_TYPES: CustomerType[] = ['Prospect', 'Repeat Prospect', 'C
 export const CUSTOMER_TYPE_INPUTS: CustomerTypeInput[] = ['Prospect', 'Client'];
 export const STATUSES: InquiryStatus[] = ['Touchbase', 'Touchbase Follow-up', 'Active Conversations', 'Nurture', 'Won', 'Lost'];
 
+/** Switch a feature on once its backend is deployed. Off = hidden from the menu and the page returns 404. */
+export const FEATURES = { emails: false, customerHistory: false };
 export const GALLERY_ROLE = 'GALLERY_MANAGER';
 export const PRODUCT_STATUSES: ProductStatus[] = ['In Stock', 'With Artist', 'Commission'];
 /** Product statuses that need a ready date before the sale or the status change can be saved. */

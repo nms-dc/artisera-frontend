@@ -13,7 +13,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Tooltip from '@mui/material/Tooltip';
 import Iconify from '../Iconify';
 import { tokens } from '@/core/theme/palette';
-import { GALLERY_ROLE } from '@/lib/constants';
+import { FEATURES, GALLERY_ROLE } from '@/lib/constants';
 import { useAuth } from '@/core/auth/useAuth';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
 import { initials } from '@/lib/formatters';
@@ -152,9 +152,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   const allowed = (perm?: Perm) => !perm || can(perm[0], perm[1]);
+  const hidden = [!FEATURES.emails && '/emails', !FEATURES.customerHistory && '/reports/customer-history'];
+  const shown = (path: string) => !hidden.includes(path);
   const nav = (user.role === 'ADMIN' ? ADMIN_NAV : user.role === GALLERY_ROLE ? GALLERY_NAV : RM_NAV)
-    .map((i) => (i.children ? { ...i, children: i.children.filter((c) => allowed(c.perm)) } : i))
-    .filter((i) => allowed(i.perm) && (!i.children || i.children.length > 0));
+    .map((i) => (i.children ? { ...i, children: i.children.filter((c) => allowed(c.perm) && shown(c.path)) } : i))
+    .filter((i) => allowed(i.perm) && shown(i.path) && (!i.children || i.children.length > 0));
   const isGallery = user.role === GALLERY_ROLE;
   const roleLabel = user.role === 'ADMIN' ? 'Admin' : user.role === GALLERY_ROLE ? 'Gallery Manager' : 'Relationship Manager';
   const width = collapsed ? W_CLOSED : W_OPEN;
