@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import { useSnackbar } from 'notistack';
 import ConfirmDialog from '@/core/ui/ConfirmDialog';
 import { handleSubmitError } from '@/core/ui/forms';
-import { dayOf, todayDay } from '@/lib/dates';
+import { dayOf } from '@/lib/dates';
 import { useSaveDispatchMutation } from '../../api';
 import { OrderNotesList, orderNotesOf } from './OrderNotes';
 import type { Courier, OrderDetail, OrderPackage, SaleDetail } from '@/lib/types';
@@ -74,7 +74,6 @@ export function usePackingForm(order: OrderDetail, canEdit: boolean, sale?: Sale
   const packingMediaCount = order.media.filter((m) => m.kind === 'packing').length;
   const packageMissing = form.packages.some((p) => !p.packagingType);
   const courierMissing = !form.courier;
-  const futureDispatch = Boolean(form.dispatchDate) && form.dispatchDate > todayDay();
   const packingSaved = order.packages.length > 0;
   const dispatched = Boolean(order.actualDispatchDate);
 
@@ -117,10 +116,6 @@ export function usePackingForm(order: OrderDetail, canEdit: boolean, sale?: Sale
     setShipmentAttempted(true);
     if (courierMissing) {
       enqueueSnackbar('Select the courier.', { variant: 'warning' });
-      return;
-    }
-    if (futureDispatch) {
-      enqueueSnackbar('Dispatch date cannot be in the future.', { variant: 'warning' });
       return;
     }
     if (dispatched && !form.dispatchDate) {
@@ -175,7 +170,6 @@ export function usePackingForm(order: OrderDetail, canEdit: boolean, sale?: Sale
     shipmentAttempted,
     packageMissing,
     courierMissing,
-    futureDispatch,
     packingMediaCount,
     packingSaved,
     packingDirty: dirty.packing,

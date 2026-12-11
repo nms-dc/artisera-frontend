@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -26,6 +28,7 @@ import Iconify from '@/core/ui/Iconify';
 import {
   useGetCertificatesQuery,
   useGetGalleryCustomersQuery,
+  useGetOrderQuery,
   useGetOrdersQuery,
   useGetShipmentsQuery,
   useSetCertificateSentMutation,
@@ -34,7 +37,8 @@ import {
 import { CertificateTag, EntityLink, ExportButton, FilterBar, YesNo, toParams, useListFilters } from './shared';
 import { CertificateSnoozeDialog } from './CertificateSnoozeDialog';
 import type { SnoozeTarget } from './CertificateSnoozeDialog';
-import type { CertificateListParams, Courier, OrderStatus, ShipmentStatus } from '@/lib/types';
+import type { CertificateListParams, CertificateRow, Courier, OrderStatus, ShipmentStatus } from '@/lib/types';
+import { errorMessage } from '@/core/api/errors';
 
 function ListCard({ title, count, exportButton, children }: { title: string; count: number; exportButton: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -232,6 +236,57 @@ export function ShipmentsList() {
   );
 }
 
+/** Expanded row under a certificate: dispatch/due/sent summary and the full snooze history (loaded from the order). */
+function CertificateHistoryPanel({ row }: { row: CertificateRow }) {
+  const { data, isFetching, error } = useGetOrderQuery(row.orderId);
+  const snoozes = [...(data?.certificateSnoozes ?? [])].sort((a, b) => b.at.localeCompare(a.at));
+  const original = snoozes.length ? snoozes[snoozes.length - 1].previousDueDate : row.dueDate;
+  const facts: [string, string][] = [
+    ['Dispatched on', row.dispatchDate ? fDate(row.dispatchDate) : 'Not dispatched yet'],
+    ['Original due date', original ? fDate(original) : '—'],
+    ['Certificate sent', row.sentAt ? fDateTime(row.sentAt) : 'Not yet'],
+  ];
+  return (
+    <Box sx={{ p: 1.5, borderRadius: 2, border: `1px solid ${tokens.border}`, bgcolor: '#fff' }}>
+      <Stack direction="row" spacing={4} sx={{ flexWrap: 'wrap', rowGap: 0.5, mb: 1.5 }}>
+        {facts.map(([l, v]) => (
+          <Typography key={l} variant="body2" sx={{ color: tokens.muted }}>
+            {l}{' '}
+            <Box component="span" sx={{ color: tokens.ink, fontWeight: 600 }}>
+              {v}
+            </Box>
+          </Typography>
+        ))}
+      </Stack>
+      <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink, mb: 0.5 }}>
+        Snooze history{data ? ` (${snoozes.length})` : ''}
+      </Typography>
+      {isFetching && !data && (
+        <Typography variant="body2" sx={{ color: tokens.muted }}>
+          Loading history…
+        </Typography>
+      )}
+      {!!error && (
+        <Typography variant="body2" color="error">
+          Could not load history: {errorMessage(error)}
+        </Typography>
+      )}
+      {data && snoozes.length === 0 && (
+        <Typography variant="body2" sx={{ color: tokens.muted }}>
+          Not snoozed yet.
+        </Typography>
+      )}
+      {snoozes.map((x, i) => (
+        <Typography key={i} variant="body2" sx={{ color: tokens.muted, overflowWrap: 'anywhere' }}>
+          {fDateTime(x.at)} · {x.by?.name ?? '—'} · {x.previousDueDate ? `${fDate(x.previousDueDate)} → ` : ''}
+          {fDate(x.dueDate)}
+          {x.reason ? ` · ${x.reason}` : ' · No reason given'}
+        </Typography>
+      ))}
+    </Box>
+  );
+}
+
 export function CertificatesList() {
   const { can } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
@@ -244,6 +299,7 @@ export function CertificatesList() {
   const customers = useCustomerOptions();
   const [setSent] = useSetCertificateSentMutation();
   const [snoozeTarget, setSnoozeTarget] = React.useState<SnoozeTarget | null>(null);
+  const [openId, setOpenId] = React.useState<string | null>(null);
   const { data, isFetching, error } = useGetCertificatesQuery({
     ...toParams(applied),
     due: (applied.due || undefined) as CertificateListParams['due'],
@@ -292,92 +348,110 @@ export function CertificatesList() {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  {['#', 'Order Number', 'Sale Number', 'Customer', 'RM', 'Dispatch Date', 'Due Date', 'Sent Separately?', 'Certificate Dispatched', 'Action'].map((h) => (
-                    <TableCell key={h}>{h}</TableCell>
+                  {['', '#', 'Order Number', 'Sale Number', 'Customer', 'RM', 'Dispatch Date', 'Due Date', 'Sent Separately?', 'Certificate Dispatched', 'Action'].map((h, i) => (
+                    <TableCell key={h || `h${i}`}>{h}</TableCell>
                   ))}
                 </TableRow>
               </TableHead>
               <TableBody>
-                <QueryState loading={isFetching && !data} error={error} empty={!isFetching && rows.length === 0} colSpan={10} emptyText="No certificates found." />
+                <QueryState loading={isFetching && !data} error={error} empty={!isFetching && rows.length === 0} colSpan={11} emptyText="No certificates found." />
                 {rows.map((c, n) => (
-                  <TableRow key={c.id} hover sx={{ opacity: isFetching ? 0.6 : 1 }}>
-                    <TableCell>{(paging.page - 1) * paging.size + n + 1}</TableCell>
-                    <TableCell>
-                      <EntityLink href={`/orders/${c.orderId}`}>{c.orderNumber}</EntityLink>
-                    </TableCell>
-                    <TableCell>{c.saleNumber}</TableCell>
-                    <TableCell>{c.customerName}</TableCell>
-                    <TableCell>{c.rmName ?? '—'}</TableCell>
-                    <TableCell>{fDate(c.dispatchDate)}</TableCell>
-                    <TableCell sx={{ minWidth: 150 }}>
-                      {c.sentSeparately && !c.dispatched && c.dueDate ? (
-                        <>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              fontWeight: 600,
-                              color: c.overdue ?? c.dueDate.slice(0, 10) < today ? '#D32F2F' : c.dueDate.slice(0, 10) === today ? '#B7791F' : 'inherit',
-                            }}
-                          >
-                            {fDate(c.dueDate)}
-                          </Typography>
-                          {(c.overdue ?? c.dueDate.slice(0, 10) < today) && (
-                            <Typography variant="caption" sx={{ color: '#D32F2F' }}>
-                              Overdue{c.daysOverdue ? ` by ${c.daysOverdue} ${c.daysOverdue === 1 ? 'day' : 'days'}` : ''}
+                  <React.Fragment key={c.id}>
+                    <TableRow hover sx={{ opacity: isFetching ? 0.6 : 1 }}>
+                      <TableCell sx={{ width: 40, px: 1 }}>
+                        <IconButton
+                          size="small"
+                          aria-label={openId === c.id ? 'Hide certificate history' : 'Show certificate history'}
+                          onClick={() => setOpenId(openId === c.id ? null : c.id)}
+                        >
+                          <Iconify icon={openId === c.id ? 'mdi:chevron-down' : 'mdi:chevron-right'} width={20} />
+                        </IconButton>
+                      </TableCell>
+                      <TableCell>{(paging.page - 1) * paging.size + n + 1}</TableCell>
+                      <TableCell>
+                        <EntityLink href={`/orders/${c.orderId}`}>{c.orderNumber}</EntityLink>
+                      </TableCell>
+                      <TableCell>{c.saleNumber}</TableCell>
+                      <TableCell>{c.customerName}</TableCell>
+                      <TableCell>{c.rmName ?? '—'}</TableCell>
+                      <TableCell>{fDate(c.dispatchDate)}</TableCell>
+                      <TableCell sx={{ minWidth: 150 }}>
+                        {c.sentSeparately && !c.dispatched && c.dueDate ? (
+                          <>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 600,
+                                color: (c.overdue ?? c.dueDate.slice(0, 10) < today) ? '#D32F2F' : c.dueDate.slice(0, 10) === today ? '#B7791F' : 'inherit',
+                              }}
+                            >
+                              {fDate(c.dueDate)}
                             </Typography>
-                          )}
-                          {!(c.overdue ?? c.dueDate.slice(0, 10) < today) && c.dueDate.slice(0, 10) === today && (
-                            <Typography variant="caption" sx={{ color: '#B7791F' }}>
-                              Due today
-                            </Typography>
-                          )}
-                          {Boolean(c.snoozeCount) && (
-                            <Tooltip title={c.lastSnoozeReason ? `Last reason: ${c.lastSnoozeReason}` : 'No reason given'}>
-                              <Typography variant="caption" sx={{ display: 'block', color: tokens.muted }}>
-                                Snoozed {c.snoozeCount}x{c.lastSnoozeReason ? ` · ${c.lastSnoozeReason}` : ''}
+                            {(c.overdue ?? c.dueDate.slice(0, 10) < today) && (
+                              <Typography variant="caption" sx={{ color: '#D32F2F' }}>
+                                Overdue{c.daysOverdue ? ` by ${c.daysOverdue} ${c.daysOverdue === 1 ? 'day' : 'days'}` : ''}
                               </Typography>
-                            </Tooltip>
-                          )}
-                        </>
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <YesNo value={c.sentSeparately} />
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 150 }}>
-                      {c.sentSeparately && can('certificates', 'edit') ? (
-                        <TextField
-                          select
-                          size="small"
-                          value={c.dispatched ? 'yes' : 'no'}
-                          onChange={(e) => change(c.id, e.target.value === 'yes')}
-                          SelectProps={{ native: true }}
-                          inputProps={{ 'aria-label': `Certificate dispatched for ${c.orderNumber}` }}
-                        >
-                          <option value="yes">Yes</option>
-                          <option value="no">No</option>
-                        </TextField>
-                      ) : (
-                        <YesNo value={c.dispatched} />
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {c.sentSeparately && !c.dispatched && c.dueDate && can('certificates', 'edit') ? (
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          startIcon={<Iconify icon="mdi:clock-outline" width={16} />}
-                          onClick={() => setSnoozeTarget({ id: c.orderId, orderNumber: c.orderNumber, dueDate: c.dueDate })}
-                        >
-                          Snooze
-                        </Button>
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                  </TableRow>
+                            )}
+                            {!(c.overdue ?? c.dueDate.slice(0, 10) < today) && c.dueDate.slice(0, 10) === today && (
+                              <Typography variant="caption" sx={{ color: '#B7791F' }}>
+                                Due today
+                              </Typography>
+                            )}
+                            {Boolean(c.snoozeCount) && (
+                              <Tooltip title={c.lastSnoozeReason ? `Last reason: ${c.lastSnoozeReason}` : 'No reason given'}>
+                                <Typography variant="caption" sx={{ display: 'block', color: tokens.muted }}>
+                                  Snoozed {c.snoozeCount}x{c.lastSnoozeReason ? ` · ${c.lastSnoozeReason}` : ''}
+                                </Typography>
+                              </Tooltip>
+                            )}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <YesNo value={c.sentSeparately} />
+                      </TableCell>
+                      <TableCell sx={{ minWidth: 150 }}>
+                        {c.sentSeparately && can('certificates', 'edit') ? (
+                          <TextField
+                            select
+                            size="small"
+                            value={c.dispatched ? 'yes' : 'no'}
+                            onChange={(e) => change(c.id, e.target.value === 'yes')}
+                            SelectProps={{ native: true }}
+                            inputProps={{ 'aria-label': `Certificate dispatched for ${c.orderNumber}` }}
+                          >
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                          </TextField>
+                        ) : (
+                          <YesNo value={c.dispatched} />
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {c.sentSeparately && !c.dispatched && c.dueDate && can('certificates', 'edit') ? (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<Iconify icon="mdi:clock-outline" width={16} />}
+                            onClick={() => setSnoozeTarget({ id: c.orderId, orderNumber: c.orderNumber, dueDate: c.dueDate })}
+                          >
+                            Snooze
+                          </Button>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
+                    </TableRow>
+                    {openId === c.id && (
+                      <TableRow>
+                        <TableCell colSpan={11} sx={{ bgcolor: '#F5F8FF', py: 1.5 }}>
+                          <CertificateHistoryPanel row={c} />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </React.Fragment>
                 ))}
               </TableBody>
             </Table>

@@ -11,7 +11,6 @@ import Typography from '@mui/material/Typography';
 import { FieldLabel, LabeledSelect } from '@/core/ui/common';
 import { tokens } from '@/core/theme/palette';
 import { COURIERS } from '@/lib/constants';
-import { todayDay } from '@/lib/dates';
 import { toOptions } from '@/lib/options';
 import { ShipmentSaveBar } from './packingForm';
 import type { PackingCtl } from './packingForm';
@@ -19,7 +18,7 @@ import type { OrderDetail } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
 
 export function ShipmentTab({ order, ctl }: { order: OrderDetail; ctl: PackingCtl }) {
-  const { form, update, shipmentAttempted: attempted, locked, futureDispatch } = ctl;
+  const { form, update, shipmentAttempted: attempted, locked } = ctl;
   return (
     <Stack spacing={2.5}>
       {!order.readyForPacking && <Alert severity="info">Mark the order as Ready for Packing on the Products tab before entering shipment details.</Alert>}
@@ -55,9 +54,6 @@ export function ShipmentTab({ order, ctl }: { order: OrderDetail; ctl: PackingCt
                   <DateField
                     disabled={locked}
                     value={form.dispatchDate}
-                    error={attempted && futureDispatch}
-                    helperText={attempted && futureDispatch ? 'Cannot be in the future.' : undefined}
-                    inputProps={{ max: todayDay() }}
                     onChange={(e) => update({ dispatchDate: e.target.value })}
                   />
                 </FieldLabel>
