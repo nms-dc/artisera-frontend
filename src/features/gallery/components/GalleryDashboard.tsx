@@ -18,7 +18,7 @@ import { errorMessage } from '@/core/api/errors';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fNum } from '@/lib/formatters';
 import { IncomingConsignmentsPanel } from '@/features/dashboard/components/IncomingConsignmentsPanel';
-import { useGetGalleryDashboardQuery } from '../api';
+import { useGetGalleryDashboardQuery, useGetSalesQuery } from '../api';
 import { CertificateTag, EntityLink, InquiryLink } from './shared';
 import type { OrderStatus } from '@/lib/types';
 import DateField from '@/core/ui/DateField';
@@ -70,10 +70,23 @@ export default function GalleryDashboard() {
   const router = useRouter();
   const [range, setRange] = React.useState({ from: '', to: '' });
   const { data, error } = useGetGalleryDashboardQuery({ from: range.from || undefined, to: range.to || undefined });
+  // Won sales that have come to the gallery in the selected period (count only).
+  const { data: wonSales } = useGetSalesQuery({ from: range.from || undefined, to: range.to || undefined, page: 1, pageSize: 1 });
 
   if (error) return <Alert severity="error">Could not load the dashboard: {errorMessage(error)}</Alert>;
   const c = data?.cards;
+  const needAttention = data?.attentionSales.count ?? 0;
   const cards: CardSpec[] = [
+    {
+      label: 'Won Sales',
+      sub: '(New from RMs)',
+      value: wonSales?.count ?? 0,
+      icon: 'mdi:trophy-outline',
+      color: '#B7791F',
+      bg: '#FFF4D6',
+      extra: needAttention > 0 ? { text: `${needAttention} need your attention`, alert: true } : undefined,
+      href: '/sales',
+    },
     { label: 'Preparation', value: c?.preparation ?? 0, icon: 'mdi:clock-outline', color: '#F59E0B', bg: '#FFF6E0', href: ordersHref('Preparation') },
     { label: 'Packing', value: c?.packingDispatch ?? 0, icon: 'mdi:package-variant', color: '#7C4DFF', bg: '#F0E8FF', href: ordersHref('Packing') },
     { label: 'Dispatched', value: c?.shipped ?? 0, icon: 'mdi:truck-outline', color: '#1665F5', bg: '#E8F1FF', href: ordersHref('Dispatched') },
@@ -106,7 +119,7 @@ export default function GalleryDashboard() {
       />
       <Grid container spacing={1.5} sx={{ mb: 2.5 }}>
         {cards.map((spec) => (
-          <Grid item xs={12} sm={6} md={4} lg={2} key={spec.label}>
+          <Grid item xs={12} sm={6} md={4} lg={12 / 7} key={spec.label}>
             <StatCard spec={spec} onOpen={router.push} />
           </Grid>
         ))}
