@@ -11,7 +11,7 @@ import TableHead from '@mui/material/TableHead';
 import TableBody from '@mui/material/TableBody';
 import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LabelList } from 'recharts';
 import { format } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import {
@@ -61,7 +61,13 @@ export default function CustomerHistoryReport() {
   const [openId, setOpenId] = React.useState<string | null>(null);
   usePageReset(paging.setPage, JSON.stringify([filters, dq, ordering]));
 
-  const { data, isFetching, error } = useGetCustomerHistoryQuery({ ...filters, search: dq || undefined, ordering: ordering || undefined, page: paging.page, pageSize: paging.size });
+  const { data, isFetching, error } = useGetCustomerHistoryQuery({
+    ...filters,
+    search: dq || undefined,
+    ordering: ordering || undefined,
+    page: paging.page,
+    pageSize: paging.size,
+  });
   const rows = data?.results ?? [];
   const s = data?.summary;
 
@@ -70,7 +76,11 @@ export default function CustomerHistoryReport() {
 
   const exportXlsx = async () => {
     try {
-      await downloadFile(endpoints.reports.customerHistoryExport, { ...filters, search: dq || undefined, ordering: ordering || undefined }, `customer-history-${format(new Date(), 'yyyyMMdd')}.xlsx`);
+      await downloadFile(
+        endpoints.reports.customerHistoryExport,
+        { ...filters, search: dq || undefined, ordering: ordering || undefined },
+        `customer-history-${format(new Date(), 'yyyyMMdd')}.xlsx`,
+      );
     } catch (e) {
       enqueueSnackbar(handleSubmitError(e), { variant: 'error' });
     }
@@ -199,11 +209,13 @@ export default function CustomerHistoryReport() {
             {top.length ? (
               <Box sx={{ height: Math.max(160, top.length * 26) }}>
                 <ResponsiveContainer>
-                  <BarChart data={top} layout="vertical" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
+                  <BarChart data={top} layout="vertical" margin={{ top: 0, right: 64, left: 0, bottom: 0 }}>
                     <XAxis type="number" hide />
                     <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} fontSize={11} width={110} />
                     <Tooltip cursor={{ fill: '#F0F5FF' }} formatter={(v: number) => fINR(v)} />
-                    <Bar dataKey="revenue" fill={CHART.blue} radius={[0, 3, 3, 0]} />
+                    <Bar dataKey="revenue" fill={CHART.blue} radius={[0, 3, 3, 0]}>
+                      <LabelList dataKey="revenue" position="right" fontSize={11} formatter={(v: number) => fNum(v)} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </Box>
@@ -213,9 +225,9 @@ export default function CustomerHistoryReport() {
           </Panel>
         </Grid>
         <Grid item xs={12} md={3}>
-          <Stack spacing={2} sx={{ height: '100%' }}>
+          <Stack spacing={2}>
             <KpiCard label="Dormant Clients" value={s?.dormantCount ?? 0} sub="No activity in 90 days" icon="mdi:calendar-clock-outline" tone="orange" />
-            <Panel title="Revenue by Type" sx={{ flex: 1 }}>
+            <Panel title="Revenue by Type">
               {byType.length ? (
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <Box sx={{ width: 90, height: 90, flexShrink: 0 }}>
