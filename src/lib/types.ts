@@ -222,7 +222,8 @@ export type NotificationType =
   | 'ORDER_DELIVERED'
   | 'CERTIFICATE_SENT'
   | 'CERTIFICATE_DUE'
-  | 'SALE_EMAIL_SENT';
+  | 'SALE_EMAIL_SENT'
+  | 'REMINDER';
 export type AppNotification = {
   id: string;
   type: NotificationType;

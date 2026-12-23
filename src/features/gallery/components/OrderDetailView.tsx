@@ -11,6 +11,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { PageHeader, Pill, TabsUnderline, HighlightFrame } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import RemindMeButton from '@/features/todo/components/RemindMeButton';
 import { errorMessage } from '@/core/api/errors';
 import { useAuth } from '@/core/auth/useAuth';
 import { tokens } from '@/core/theme/palette';
@@ -92,6 +93,7 @@ export default function OrderDetailView({ id }: { id: string }) {
         }
         actions={
           <Stack direction="row" spacing={1}>
+            <RemindMeButton type="order" id={order.id} label={order.orderNumber} />
             {order.certificateSeparately && !order.certificateSentAt && can('certificates', 'view') && (
               <Button
                 variant="contained"

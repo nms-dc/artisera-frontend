@@ -11,11 +11,15 @@ import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
 import CircularProgress from '@mui/material/CircularProgress';
 import Tooltip from '@mui/material/Tooltip';
+import Badge from '@mui/material/Badge';
 import Iconify from '../Iconify';
 import { tokens } from '@/core/theme/palette';
 import { FEATURES, GALLERY_ROLE } from '@/lib/constants';
 import { useAuth } from '@/core/auth/useAuth';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
+import { useGetTodosQuery } from '@/features/todo/api';
+import { dueCount } from '@/features/todo/utils';
+import ReminderPopup from '@/features/todo/components/ReminderPopup';
 import { initials } from '@/lib/formatters';
 import { wasLoggedOut } from '@/core/auth/session';
 import type { PermissionAction, PermissionModule } from '@/lib/types';
@@ -25,6 +29,7 @@ type NavItem = { title: string; icon: string; path: string; perm?: Perm; childre
 
 const ADMIN_NAV: NavItem[] = [
   { title: 'Dashboard', icon: 'mdi:home-outline', path: '/dashboard' },
+  { title: 'To Do', icon: 'mdi:format-list-bulleted', path: '/todo' },
   { title: 'Inquiries', icon: 'mdi:file-document-outline', path: '/inquiries', perm: ['inquiries', 'view'] },
   { title: 'Customers', icon: 'mdi:account-outline', path: '/customers', perm: ['customers', 'view'] },
   { title: 'Orders', icon: 'mdi:email-outline', path: '/orders', perm: ['orders', 'view'] },
@@ -55,6 +60,7 @@ const ADMIN_NAV: NavItem[] = [
 ];
 const RM_NAV: NavItem[] = [
   { title: 'Dashboard', icon: 'mdi:home-outline', path: '/dashboard' },
+  { title: 'To Do', icon: 'mdi:format-list-bulleted', path: '/todo' },
   { title: 'My Inquiries', icon: 'mdi:clipboard-text-outline', path: '/inquiries', perm: ['inquiries', 'view'] },
   { title: 'New Inquiry', icon: 'mdi:plus-circle-outline', path: '/inquiries/new', perm: ['inquiries', 'create'] },
   { title: 'Customers', icon: 'mdi:account-outline', path: '/customers', perm: ['customers', 'view'] },
@@ -83,6 +89,7 @@ const RM_NAV: NavItem[] = [
 ];
 const GALLERY_NAV: NavItem[] = [
   { title: 'Dashboard', icon: 'mdi:home-outline', path: '/dashboard' },
+  { title: 'To Do', icon: 'mdi:format-list-bulleted', path: '/todo' },
   { title: 'Sales (Won)', icon: 'mdi:trophy-outline', path: '/sales', perm: ['sales', 'view'] },
   { title: 'Orders', icon: 'mdi:email-outline', path: '/orders', perm: ['orders', 'view'] },
   { title: 'Shipments', icon: 'mdi:truck-outline', path: '/shipments', perm: ['shipments', 'view'] },
@@ -129,6 +136,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState<Record<string, boolean>>({});
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
   const [q, setQ] = React.useState('');
+  const { data: todos } = useGetTodosQuery(undefined, { skip: !user, pollingInterval: 60000, refetchOnFocus: true });
+  const todoDue = dueCount(todos?.results);
 
   React.useEffect(() => {
     setOpen((o) => ({ ...o, Masters: pathname.startsWith('/masters') || o.Masters, Reports: pathname.startsWith('/reports') || o.Reports }));
@@ -193,6 +202,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           />
         </Box>
         <Box sx={{ flex: 1 }} />
+        <ReminderPopup />
         <NotificationBell />
         <Box onClick={(e) => setAnchor(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, cursor: 'pointer', color: '#fff' }}>
           <Avatar sx={{ width: 34, height: 34, bgcolor: tokens.blue, fontSize: 13, fontWeight: 700 }}>{initials(user.name)}</Avatar>
@@ -263,8 +273,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       justifyContent: collapsed ? 'center' : 'flex-start',
                     }}
                   >
-                    <Iconify icon={item.icon} width={20} />
+                    <Badge variant={collapsed ? 'dot' : 'standard'} color="error" invisible={item.path !== '/todo' || !todoDue || !collapsed}>
+                      <Iconify icon={item.icon} width={20} />
+                    </Badge>
                     {!collapsed && <Typography sx={{ fontSize: 14, fontWeight: 500, color: '#fff', flex: 1 }}>{item.title}</Typography>}
+                    {!collapsed && item.path === '/todo' && todoDue > 0 && (
+                      <Box component="span" sx={{ minWidth: 20, height: 20, px: 0.5, borderRadius: 10, bgcolor: '#D32F2F', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>
+                        {todoDue}
+                      </Box>
+                    )}
                     {!collapsed && item.children && <Iconify icon={expanded ? 'mdi:chevron-down' : 'mdi:chevron-right'} width={18} />}
                   </Box>
                 </Tooltip>

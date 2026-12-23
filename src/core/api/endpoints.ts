@@ -39,6 +39,8 @@ export const endpoints = {
     sales: (id: string) => `${crm}/customers/${id}/sales/`,
   },
   notifications: { list: `${crm}/notifications/`, read: (id: string) => `${crm}/notifications/${id}/read/`, readAll: `${crm}/notifications/read-all/` },
+  todos: { list: `${crm}/todos/` },
+  reminders: { list: `${crm}/reminders/`, detail: (id: string) => `${crm}/reminders/${id}/` },
   dashboard: { admin: `${crm}/dashboard/admin/`, rm: `${crm}/dashboard/rm/`, gallery: `${gallery}/dashboard/` },
   emails: {
     list: `${gallery}/emails/`,

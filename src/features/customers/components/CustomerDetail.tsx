@@ -16,6 +16,7 @@ import TableCell from '@mui/material/TableCell';
 import CircularProgress from '@mui/material/CircularProgress';
 import { PageHeader, Panel, Pill, TabsUnderline, tableWrap, HighlightFrame } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import RemindMeButton from '@/features/todo/components/RemindMeButton';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fINR, fNum, initials } from '@/lib/formatters';
 import { useAuth } from '@/core/auth/useAuth';
@@ -60,11 +61,14 @@ export default function CustomerDetail({ id }: { id: string }) {
           </Stack>
         }
         actions={
-          can('customers', 'edit') ? (
-            <Button variant="contained" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/customers/${id}/edit`)}>
-              Edit Customer
-            </Button>
-          ) : undefined
+          <Stack direction="row" spacing={1}>
+            <RemindMeButton type="customer" id={c.id} label={c.name} />
+            {can('customers', 'edit') && (
+              <Button variant="contained" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/customers/${id}/edit`)}>
+                Edit Customer
+              </Button>
+            )}
+          </Stack>
         }
       />
       <Panel sx={{ mb: 2 }}>

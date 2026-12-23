@@ -24,6 +24,7 @@ import Typography from '@mui/material/Typography';
 import { useSnackbar } from 'notistack';
 import { PageHeader, Pill, TabsUnderline, tableWrap, HighlightFrame } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import RemindMeButton from '@/features/todo/components/RemindMeButton';
 import { errorMessage } from '@/core/api/errors';
 import { handleSubmitError } from '@/core/ui/forms';
 import { useAuth } from '@/core/auth/useAuth';
@@ -228,9 +229,12 @@ export default function SaleDetailView({ id }: { id: string }) {
         crumbs={[{ label: 'Sales', href: '/sales' }, { label: sale.saleNumber }]}
         title={`Won Sale - ${sale.saleNumber}`}
         actions={
-          <Button variant="outlined" startIcon={<Iconify icon="mdi:arrow-left" width={18} />} onClick={() => router.push('/sales')}>
-            Back to List
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <RemindMeButton type="sale" id={sale.id} label={sale.saleNumber} />
+            <Button variant="outlined" startIcon={<Iconify icon="mdi:arrow-left" width={18} />} onClick={() => router.push('/sales')}>
+              Back to List
+            </Button>
+          </Stack>
         }
       />
       <HighlightFrame match="sale-card">
