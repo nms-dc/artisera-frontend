@@ -37,7 +37,9 @@ const schema = Yup.object({
     then: (s) => s.matches(/^(\d{6})?$/, 'Enter a valid 6-digit PIN code'),
   }),
   source: Yup.string().required(),
+  ltv: Yup.string().matches(/^\s*(\d+(\.\d{1,2})?)?\s*$/, 'Enter a valid amount'),
 });
+const toAmount = (value: string) => (value.trim() ? Number(value) : null);
 const o = (xs: string[]) => xs.map((x) => ({ value: x, label: x }));
 const Sec = ({ icon, t, children }: { icon: string; t: string; children: React.ReactNode }) => (
   <Panel>
@@ -76,6 +78,7 @@ export default function CustomerForm({ id }: { id: string }) {
       source: c?.source ?? 'Other',
       rmId: c?.rm?.id ?? '',
       notes: c?.notes ?? '',
+      ltv: c?.ltv != null ? String(c.ltv) : '',
     },
     validationSchema: schema,
     onSubmit: async (v, { setErrors }) => {
@@ -83,15 +86,15 @@ export default function CustomerForm({ id }: { id: string }) {
         if (isNew) {
           // Status is not part of the create contract: the backend starts every customer as Active.
           const { status: _status, ...rest } = v;
-          const r = await create({ ...rest, customerType: v.customerType as CustomerTypeInput, rmId: v.rmId || null }).unwrap();
+          const r = await create({ ...rest, ltv: toAmount(v.ltv), customerType: v.customerType as CustomerTypeInput, rmId: v.rmId || null }).unwrap();
           enqueueSnackbar('Customer created', { variant: 'success' });
           router.push(`/customers/${r.id}`);
         } else {
           // Customer Type is system-managed (Prospect, Client, Repeat Prospect, Repeat Client) and is not editable here.
           // Only changed fields are sent, so unchanged phone / email are not re-checked for uniqueness.
           const { customerType: _systemType, ...changed } = changedFields(v, f.initialValues);
-          const { rmId, status, ...plain } = changed;
-          const changes: CustomerInput = { ...plain, ...(rmId !== undefined && { rmId: rmId || null }), ...(status !== undefined && { status: status as Customer['status'] }) };
+          const { rmId, status, ltv, ...plain } = changed;
+          const changes: CustomerInput = { ...plain, ...(ltv !== undefined && { ltv: toAmount(ltv) }), ...(rmId !== undefined && { rmId: rmId || null }), ...(status !== undefined && { status: status as Customer['status'] }) };
           if (Object.keys(changes).length === 0) {
             enqueueSnackbar('No changes to save', { variant: 'info' });
             return;
@@ -258,6 +261,9 @@ export default function CustomerForm({ id }: { id: string }) {
                 'Relationship Manager',
                 rms.map((u) => ({ value: u.id, label: u.name })),
               )}
+            </Grid>
+            <Grid item xs={12} md={3}>
+              {t('ltv', 'LTV (₹)')}
             </Grid>
             <Grid item xs={12} md={3}>
               <FieldLabel label="Notes (Internal)">

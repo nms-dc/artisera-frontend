@@ -89,6 +89,12 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Typography variant="body2">✉ {c.email ?? '—'}</Typography>
           </Box>
           <Stack direction="row" spacing={2}>
+            <Box sx={{ p: 2, minWidth: 180, bgcolor: '#EAF2FF', borderRadius: 2 }}>
+              <Typography variant="body2" sx={{ color: tokens.ink }}>
+                Total Value
+              </Typography>
+              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.totalValue)}</Typography>
+            </Box>
             <Box sx={{ p: 2, minWidth: 160, bgcolor: '#EAF2FF', borderRadius: 2 }}>
               <Typography variant="body2" sx={{ color: tokens.ink }}>
                 Total Inquiries
@@ -100,9 +106,9 @@ export default function CustomerDetail({ id }: { id: string }) {
             </Box>
             <Box sx={{ p: 2, minWidth: 180, bgcolor: '#EAF2FF', borderRadius: 2 }}>
               <Typography variant="body2" sx={{ color: tokens.ink }}>
-                Total Value
+                LTV
               </Typography>
-              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.totalValue)}</Typography>
+              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.ltv ?? 0)}</Typography>
             </Box>
           </Stack>
         </Stack>

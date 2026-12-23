@@ -19,6 +19,7 @@ export const FIELD_LABEL: Record<string, string> = {
   email: 'Email',
   customerType: 'Customer type',
   status: 'Status',
+  ltv: 'LTV',
   source: 'Source',
   rm: 'Relationship manager',
   address1: 'Address line 1',

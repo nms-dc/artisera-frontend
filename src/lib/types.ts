@@ -47,10 +47,11 @@ export type Customer = CustomerSummary & {
   openInquiries: number;
   wonInquiries: number;
   totalValue: number;
+  ltv?: number | null;
   lastActivityAt: string | null;
 };
 export type CustomerInput = Partial<
-  Pick<Customer, 'name' | 'phone' | 'altPhone' | 'email' | 'location' | 'state' | 'address1' | 'address2' | 'pin' | 'country' | 'status' | 'source' | 'notes'>
+  Pick<Customer, 'name' | 'phone' | 'altPhone' | 'email' | 'location' | 'state' | 'address1' | 'address2' | 'pin' | 'country' | 'status' | 'source' | 'notes' | 'ltv'>
 > & { rmId?: string | null; customerType?: CustomerTypeInput };
 export type CustomerSale = SaleSummary & { inquiry: { id: string; code: string } };
 
