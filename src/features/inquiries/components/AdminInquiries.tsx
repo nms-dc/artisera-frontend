@@ -49,6 +49,7 @@ import { StatusDialog, BulkActionDialog } from './panels';
 import type { BulkMode } from './panels/BulkActionDialog';
 import { useRms } from '@/features/users/api';
 import { CustomerCell } from './shared';
+import MergeFlag from './MergeFlag';
 import { KpiCard, HighlightFrame } from '@/core/ui/common';
 import { fLakh } from '@/lib/formatters';
 import type { AdminTab, Inquiry, InquiryStatus, MoveTo, Priority, Source, InquiryListParams } from '@/lib/types';
@@ -325,6 +326,7 @@ export default function AdminInquiries() {
                     </TableCell>
                     <TableCell>
                       <CustomerCell c={i.customer} link />
+                      {!i.rm && <MergeFlag inquiry={i} canMerge={can('customers', 'edit')} />}
                     </TableCell>
                     <TableCell sx={{ maxWidth: 190 }}>{i.requirement}</TableCell>
                     <TableCell>{fNum(i.value)}</TableCell>

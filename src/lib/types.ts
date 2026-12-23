@@ -69,7 +69,10 @@ export type RoleInput = Partial<Pick<RoleRecord, 'name' | 'description' | 'statu
 export type UserRecord = { id: string; name: string; email: string; phone: string; roleId: string; roleName: string; status: ActiveStatus; notes?: string | null };
 export type UserInput = Partial<Pick<UserRecord, 'name' | 'email' | 'phone' | 'roleId' | 'status' | 'notes'>>;
 
+export type MatchField = 'name' | 'phone' | 'email';
+export type CustomerMatch = { customerId: string; customerCode: string; matchedFields: MatchField[] };
 export type Inquiry = {
+  match?: CustomerMatch | null;
   id: string;
   code: string;
   customer: CustomerSummary;

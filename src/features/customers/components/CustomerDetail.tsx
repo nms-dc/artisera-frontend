@@ -24,6 +24,7 @@ import { useGetCustomerActivitiesQuery, useGetCustomerQuery, useGetCustomerSales
 import { useGetInquiriesQuery } from '@/features/inquiries/api';
 import { Timeline } from '@/features/inquiries/components/InquiryView';
 import { errorMessage } from '@/core/api/errors';
+import AuditTrail from './AuditTrail';
 
 const Info = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <Stack direction="row" sx={{ py: 0.6 }}>
@@ -117,6 +118,7 @@ export default function CustomerDetail({ id }: { id: string }) {
           { value: 'followups', label: `Follow-ups (${followups.length})` },
           { value: 'sales', label: `Previous Sales Records (${sales.length})` },
           { value: 'invoices', label: 'Invoices' },
+          { value: 'audit', label: 'Audit Trail' },
         ]}
       />
 
@@ -249,6 +251,7 @@ export default function CustomerDetail({ id }: { id: string }) {
           </Table>
         </Box>
       )}
+      {tab === 'audit' && <AuditTrail customerId={id} />}
       {tab === 'invoices' && (
         <Panel>
           <Stack alignItems="center" spacing={1} sx={{ py: 4, textAlign: 'center' }}>

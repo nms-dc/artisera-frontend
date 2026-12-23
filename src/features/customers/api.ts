@@ -1,5 +1,6 @@
 import { apiSlice } from '@/store/apiSlice';
 import { endpoints } from '@/core/api/endpoints';
+import type { AuditPage, AuditParams, CustomerHistory } from './history';
 import type { Activity, Customer, CustomerInput, CustomerSale, Paginated } from '@/lib/types';
 
 export type CustomerListParams = { q?: string; location?: string; rmId?: string; status?: string; customerType?: string; page?: number; pageSize?: number };
@@ -14,6 +15,11 @@ export const customersApi = apiSlice.injectEndpoints({
     getCustomer: b.query<Customer, string>({ query: (id) => ({ url: endpoints.customers.detail(id) }), providesTags: (_r, _e, id) => [{ type: 'Customer', id }] }),
     getCustomerActivities: b.query<Activity[], string>({ query: (id) => ({ url: endpoints.customers.activities(id) }), providesTags: [{ type: 'Activity', id: 'ALL' }] }),
     getCustomerSales: b.query<CustomerSale[], string>({ query: (id) => ({ url: endpoints.customers.sales(id) }), providesTags: [{ type: 'Sale', id: 'LIST' }] }),
+    getCustomerHistory: b.query<CustomerHistory, string>({ query: (id) => ({ url: endpoints.customers.history(id) }), providesTags: (_r, _e, id) => [{ type: 'Customer', id }] }),
+    getCustomerChanges: b.query<AuditPage, AuditParams>({
+      query: ({ id, ...params }) => ({ url: endpoints.customers.historyChanges(id), params }),
+      providesTags: (_r, _e, { id }) => [{ type: 'Customer', id }],
+    }),
     createCustomer: b.mutation<Customer, CustomerInput>({
       query: (data) => ({ url: endpoints.customers.list, method: 'POST', data }),
       invalidatesTags: [{ type: 'Customer', id: 'LIST' }],
@@ -34,6 +40,8 @@ export const {
   useGetCustomerQuery,
   useGetCustomerActivitiesQuery,
   useGetCustomerSalesQuery,
+  useGetCustomerHistoryQuery,
+  useGetCustomerChangesQuery,
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
 } = customersApi;
