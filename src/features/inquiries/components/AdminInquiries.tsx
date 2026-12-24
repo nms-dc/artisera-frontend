@@ -111,7 +111,7 @@ export default function AdminInquiries() {
   const hl = useHighlight(!isFetching && !!data);
   const assignParam = sp.get('assign');
   React.useEffect(() => {
-    if (assignParam && data?.results.some((r) => r.id === assignParam && !r.rm && !r.match)) {
+    if (assignParam && data?.results.some((r) => r.id === assignParam && !r.rm && !isAssignLocked(r))) {
       setAssignId(assignParam);
       setSelRm('');
       setSelPri('High');
@@ -329,7 +329,7 @@ export default function AdminInquiries() {
                     </TableCell>
                     <TableCell>
                       <CustomerCell c={i.customer} link />
-                      {!i.rm && <MergeFlag inquiry={i} canMerge={can('customers', 'edit')} />}
+                      <MergeFlag inquiry={i} canMerge={can('customers', 'edit')} />
                     </TableCell>
                     <TableCell sx={{ maxWidth: 190 }}>{i.requirement}</TableCell>
                     <TableCell>{fNum(i.value)}</TableCell>
@@ -353,7 +353,7 @@ export default function AdminInquiries() {
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       <Stack direction="row" spacing={1} alignItems="center">
-                        {!i.rm && !i.match && canAssign && (
+                        {!i.rm && !isAssignLocked(i) && canAssign && (
                           <Button
                             size="small"
                             variant="outlined"

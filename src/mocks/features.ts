@@ -92,7 +92,7 @@ export function syncCustomers(actorId: string, noteFor?: { customerId: string; n
 }
 
 export function customerMatch(i: RawInquiry): CustomerMatch | null {
-  if (i.rmId || !open(i)) return null;
+  if (!open(i)) return null;
   const own = customerById(i.customerId);
   if (!own) return null;
   const found = customers
@@ -335,7 +335,8 @@ export function featureRoutes(u: User, m: string, url: string, data: any, params
 }
 
 export function blockUnresolved(ids: string[]) {
-  if (ids.some((id) => inquiries.some((i) => i.id === id && customerMatch(i)))) fail(409, 'Resolve the customer match before assigning an RM.');
+  const locked = (i: RawInquiry) => !i.rmId && (customerMatch(i)?.matchedFields.length ?? 3) < 3;
+  if (ids.some((id) => inquiries.some((i) => i.id === id && locked(i)))) fail(409, 'Resolve the customer match before assigning an RM.');
 }
 
 export const matchesClientNumber = (q: string | undefined, c: RawCustomer) => Boolean(q?.trim()) && has(q, c.clientNumber);

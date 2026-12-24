@@ -10,7 +10,7 @@ const REQUIRED = ['name', 'phone'];
 
 export const mismatchedFields = (match: CustomerMatch) => MATCH_FIELDS.filter((f) => !match.matchedFields.includes(f));
 
-export const isAssignLocked = (i: { rm?: unknown; match?: CustomerMatch | null }) => !i.rm && Boolean(i.match);
+export const isAssignLocked = (i: { rm?: unknown; match?: CustomerMatch | null }) => !i.rm && Boolean(i.match) && mismatchedFields(i.match!).length > 0;
 
 const normalise = (field: string, value: string | null) => {
   const text = (value ?? '').trim();

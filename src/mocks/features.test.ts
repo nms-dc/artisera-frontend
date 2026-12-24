@@ -45,6 +45,8 @@ describe('mock features', () => {
     expect(byId('inq-mail-1').match.matchedFields).toEqual(['name', 'phone', 'email']);
     expect(byId('inq-mail-2').match.matchedFields).toEqual(['name', 'email']);
     await expect(call('POST', '/crm/inquiries/inq-mail-2/assign/', { rmId: 'u-priya', priority: 'High' })).rejects.toMatchObject({ response: { status: 409 } });
+    await call('POST', '/crm/inquiries/inq-mail-1/assign/', { rmId: 'u-priya', priority: 'High' });
+    expect((await call('GET', '/crm/inquiries/inq-mail-1/')).match.matchedFields).toHaveLength(3);
     const preview = await call('GET', '/crm/inquiries/inq-mail-2/merge-preview/');
     await call('POST', '/crm/inquiries/inq-mail-2/merge/', { customerId: preview.customer.id, values: { location: 'Hosur' } });
     const page = await call('GET', `/crm/customers/${preview.customer.id}/history/changes/`, undefined, {});

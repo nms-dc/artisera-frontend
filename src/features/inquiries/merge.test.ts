@@ -12,10 +12,11 @@ describe('merge', () => {
   it('flags only the fields that did not match', () => {
     expect(mismatchedFields({ customerId: '1', customerCode: 'C1', matchedFields: ['name', 'email'] })).toEqual(['phone']);
   });
-  it('locks assignment until the match is resolved', () => {
+  it('locks assignment only while there is a mismatch', () => {
     const match = { customerId: '1', customerCode: 'C1', matchedFields: ['email' as const] };
     expect(isAssignLocked({ rm: null, match })).toBe(true);
     expect(isAssignLocked({ rm: null, match: null })).toBe(false);
+    expect(isAssignLocked({ rm: null, match: { ...match, matchedFields: ['name', 'phone', 'email'] } })).toBe(false);
   });
   it('needs a choice for every real conflict', () => {
     const choices = initialChoices(fields);
