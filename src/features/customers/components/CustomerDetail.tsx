@@ -81,6 +81,7 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Typography variant="h5">{c.name}</Typography>
               <Box sx={{ px: 1.25, py: 0.3, bgcolor: '#E5E9F2', borderRadius: 1, fontSize: 12, fontWeight: 600 }}>{c.source}</Box>
+              {c.clientNumber && <Box sx={{ px: 1.25, py: 0.3, bgcolor: '#E9F8EE', color: '#14732F', borderRadius: 1, fontSize: 12, fontWeight: 700 }}>{c.clientNumber}</Box>}
             </Stack>
             <Box sx={{ my: 0.75 }}>
               <Pill label={c.customerType} />
@@ -134,6 +135,7 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Grid item xs={12} md={6}>
               <Panel title="Customer Information" sx={{ height: '100%' }}>
                 <Info label="Customer ID">{c.code}</Info>
+                <Info label="A Number">{c.clientNumber ?? '—'}</Info>
                 <Info label="Customer Type">
                   <Pill label={c.customerType} />
                 </Info>

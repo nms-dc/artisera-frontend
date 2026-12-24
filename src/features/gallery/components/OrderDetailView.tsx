@@ -118,6 +118,7 @@ export default function OrderDetailView({ id }: { id: string }) {
               <Box sx={{ mt: 1 }}>
                 <InfoLabel>Customer</InfoLabel>
                 <InfoValue>{order.customer.name}</InfoValue>
+                {order.customer.clientNumber && <InfoValue>{order.customer.clientNumber}</InfoValue>}
               </Box>
               <Box sx={{ mt: 1 }}>
                 <InfoLabel>Relationship Manager</InfoLabel>

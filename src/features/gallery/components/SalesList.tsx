@@ -138,7 +138,10 @@ export default function SalesList() {
                   <TableCell>
                     <InquiryLink id={s.inquiry.id} code={s.inquiry.code} />
                   </TableCell>
-                  <TableCell>{s.customer.name}</TableCell>
+                  <TableCell>
+                    {s.customer.name}
+                    {s.customer.clientNumber && <div style={{ fontSize: 12, fontWeight: 700 }}>{s.customer.clientNumber}</div>}
+                  </TableCell>
                   <TableCell>{s.rm?.name ?? '—'}</TableCell>
                   <TableCell>{fDate(s.saleDate)}</TableCell>
                   <TableCell>{fNum(s.totalValue)}</TableCell>

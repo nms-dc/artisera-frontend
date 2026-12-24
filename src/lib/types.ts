@@ -17,6 +17,7 @@ export type UserSummary = { id: string; name: string };
 export type CustomerSummary = {
   id: string;
   code: string;
+  clientNumber?: string | null;
   name: string;
   phone: string;
   email?: string | null;
@@ -333,7 +334,7 @@ export type OrderRow = {
   orderNumber: string;
   saleId: string;
   saleNumber: string;
-  customer: { id: string; name: string };
+  customer: { id: string; name: string; clientNumber?: string | null };
   rm: UserSummary | null;
   orderDate: string;
   totalProducts: number;

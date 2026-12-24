@@ -13,6 +13,7 @@ export type AuditPage = Paginated<AuditEntry>;
 export type AuditParams = { id: string; field?: string; userId?: string; page: number; pageSize: number };
 
 export const FIELD_LABEL: Record<string, string> = {
+  clientNumber: 'A number',
   name: 'Name',
   phone: 'Phone',
   altPhone: 'Alternate phone',

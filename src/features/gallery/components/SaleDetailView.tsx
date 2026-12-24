@@ -246,6 +246,7 @@ export default function SaleDetailView({ id }: { id: string }) {
               <Box sx={{ mt: 1 }}>
                 <InfoLabel>Customer</InfoLabel>
                 <InfoValue>{sale.customer.name}</InfoValue>
+                {sale.customer.clientNumber && <InfoValue>{sale.customer.clientNumber}</InfoValue>}
               </Box>
               <Stack spacing={0.25} sx={{ mt: 0.5, fontSize: 13 }}>
                 <span>{sale.customer.email ?? '—'}</span>

@@ -171,6 +171,7 @@ export default function InquiryView({ id }: { id: string }) {
               sx={{ height: '100%' }}
             >
               <Row label="Name">{c.name}</Row>
+              <Row label="A Number">{c.clientNumber ?? '—'}</Row>
               <Row label="Phone">{c.phone}</Row>
               <Row label="Email">{c.email ?? '—'}</Row>
               <Row label="Location">{[c.location, c.state].filter(Boolean).join(', ') || '—'}</Row>
