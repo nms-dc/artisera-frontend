@@ -145,7 +145,7 @@ const stateOf: Record<string, string> = {
 
 export const customers: RawCustomer[] = people.map(([name, location], i) => ({
   id: `c${i + 1}`,
-  code: `CUST-${String(i + 1).padStart(4, '0')}`,
+  code: `CUST${String(i + 1).padStart(4, '0')}`,
   name,
   phone: `+91 98${String(100 + i * 7).padStart(3, '0')} ${String(30000 + i * 1111).slice(0, 5)}`,
   email: `${name.split(' ')[0].toLowerCase()}.${name.split(' ')[1].toLowerCase()}@example.com`,

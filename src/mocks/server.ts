@@ -25,6 +25,7 @@ import {
 } from './helpers';
 import { activities, artists, categories, customers, inquiries, roles, sales, subcategories, users } from './seed';
 import { NOT_HANDLED, createSaleFromInquiry, galleryRoutes, serSaleSummary } from './gallery';
+import { customerMatch, featureRoutes, matchesClientNumber, nextCustomerCode, reminderNotifications, syncCustomers } from './features';
 import type { RawCustomer, RawInquiry, RawUser } from './db';
 import type {
   AdminDashboard,
@@ -73,6 +74,8 @@ function serCustomer(c: RawCustomer): Customer {
   return {
     id: c.id,
     code: c.code,
+    clientNumber: c.clientNumber ?? null,
+    ltv: c.ltv ?? null,
     name: c.name,
     phone: c.phone,
     altPhone: c.altPhone ?? null,
@@ -112,9 +115,11 @@ function serInquiry(i: RawInquiry): Inquiry {
   return {
     id: i.id,
     code: i.code,
+    match: customerMatch(i),
     customer: {
       id: c.id,
       code: c.code,
+      clientNumber: c.clientNumber ?? null,
       name: c.name,
       phone: c.phone,
       email: c.email ?? null,
@@ -216,7 +221,7 @@ function listInquiries(u: User, p: Record<string, any>) {
   if (p.q)
     rows = rows.filter((i) => {
       const c = customers.find((x) => x.id === i.customerId)!;
-      return has(p.q, i.code, c.name, c.phone, c.email, i.requirement);
+      return has(p.q, i.code, c.name, c.phone, c.email, i.requirement) || matchesClientNumber(p.q, c);
     });
   if (isAdmin(u) && p.rmId) rows = rows.filter((i) => i.rmId === p.rmId);
   if (p.customerId) rows = rows.filter((i) => i.customerId === p.customerId);
@@ -310,6 +315,7 @@ function buildNotifications(u: User): AppNotification[] {
         else if (dueByToday(i)) push('FOLLOWUP_DUE', i, 'Follow-up due today', `${i.code} is due at ${format(d, 'hh:mm a')}.`, i.nextFollowUp!, tabOfStatus(i.status));
       });
   }
+  out.push(...reminderNotifications(u));
   return sortBy(out, (n) => n.createdAt, -1).slice(0, 30);
 }
 
@@ -360,7 +366,12 @@ function reportRows(u: User, p: Record<string, any>) {
   });
 }
 
-export async function mockDispatch({ url, method, data, params = {} }: Req): Promise<any> {
+export async function mockDispatch(req: Req): Promise<any> {
+  const result = await dispatch(req);
+  if (req.method.toUpperCase() !== 'GET' && !req.url.includes('/account/')) syncCustomers(me().id);
+  return result;
+}
+async function dispatch({ url, method, data, params = {} }: Req): Promise<any> {
   await delay();
   const m = method.toUpperCase();
   url = url.replace(/^\/v1/, '');
@@ -386,6 +397,9 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
   if (match(url, '/account/auth/me') && m === 'GET') return me();
 
   const u = me();
+
+  const feature = featureRoutes(u, m, url, data, params);
+  if (feature !== NOT_HANDLED) return feature;
 
   const handled = await galleryRoutes(u, m, url, data, params);
   if (handled !== NOT_HANDLED) return handled;
@@ -741,7 +755,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     need(u, 'customers', 'view');
     let rows = customers.filter(
       (c) =>
-        has(params.q, c.name, c.phone, c.email, c.code) &&
+        (has(params.q, c.name, c.phone, c.email, c.code) || matchesClientNumber(params.q, c)) &&
         (!params.location || c.location === params.location) &&
         (!params.rmId || c.rmId === params.rmId) &&
         (!params.status || c.status === params.status),
@@ -767,7 +781,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
       source: 'Other',
       ...rest,
       id: uuid(),
-      code: nextCode('CUST', 4, customers),
+      code: nextCustomerCode(),
       customerSince: rest.customerType === 'Client' ? nowIso() : null,
       rmId: rmId ?? null,
       createdAt: nowIso(),

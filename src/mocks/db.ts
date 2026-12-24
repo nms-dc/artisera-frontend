@@ -40,6 +40,8 @@ export type RawCustomer = {
   rmId: string | null;
   notes?: string;
   createdAt: string;
+  clientNumber?: string | null;
+  ltv?: number | null;
 };
 export type RawInquiry = {
   id: string;
