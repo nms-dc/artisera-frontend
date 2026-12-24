@@ -10,6 +10,8 @@ const REQUIRED = ['name', 'phone'];
 
 export const mismatchedFields = (match: CustomerMatch) => MATCH_FIELDS.filter((f) => !match.matchedFields.includes(f));
 
+export const isAssignLocked = (i: { rm?: unknown; match?: CustomerMatch | null }) => !i.rm && Boolean(i.match);
+
 const normalise = (field: string, value: string | null) => {
   const text = (value ?? '').trim();
   if (field === 'phone' || field === 'altPhone') return text.replace(/\D/g, '').slice(-10);

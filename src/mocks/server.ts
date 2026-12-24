@@ -25,7 +25,7 @@ import {
 } from './helpers';
 import { activities, artists, categories, customers, inquiries, roles, sales, subcategories, users } from './seed';
 import { NOT_HANDLED, createSaleFromInquiry, galleryRoutes, serSaleSummary } from './gallery';
-import { customerMatch, featureRoutes, matchesClientNumber, nextCustomerCode, reminderNotifications, syncCustomers } from './features';
+import { blockUnresolved, customerMatch, featureRoutes, matchesClientNumber, nextCustomerCode, reminderNotifications, syncCustomers } from './features';
 import type { RawCustomer, RawInquiry, RawUser } from './db';
 import type {
   AdminDashboard,
@@ -508,6 +508,7 @@ async function dispatch({ url, method, data, params = {} }: Req): Promise<any> {
     if (nurtureOnly && targets.some((i) => i!.status !== 'Nurture')) fail(409, 'Bulk actions apply to Nurture inquiries only.');
     if (!nurtureOnly && targets.some((i) => i!.status === 'Won' || i!.status === 'Lost')) fail(409, 'Won or closed inquiries cannot be reassigned.');
     if (rmReassign && targets.some((i) => i!.rmId !== u.id)) fail(403, 'You can only reassign your own inquiries.');
+    if (data.action === 'reassign') blockUnresolved(ids);
     // All rows are validated above, so the change is all-or-nothing.
     (targets as RawInquiry[]).forEach((i) => {
       if (data.action === 'reassign' && rmUser) {
@@ -595,6 +596,7 @@ async function dispatch({ url, method, data, params = {} }: Req): Promise<any> {
   }
   if ((p = match(url, '/crm/inquiries/:id')) && m === 'GET') return serInquiry(getInquiry(u, p.id));
   if ((p = match(url, '/crm/inquiries/:id')) && m === 'PATCH') {
+    if (data.rmId) blockUnresolved([p.id]);
     need(u, 'inquiries', 'edit');
     const i = getInquiry(u, p.id);
     if (data.value !== undefined && !(Number(data.value) > 0)) fail(400, { value: ['Must be greater than 0.'] });
@@ -632,6 +634,7 @@ async function dispatch({ url, method, data, params = {} }: Req): Promise<any> {
     needFields(data, ['rmId', 'priority']);
     const i = getInquiry(u, p.id);
     if (!isOpen(i)) fail(409, 'Closed inquiries cannot be reassigned.');
+    blockUnresolved([i.id]);
     const rmUser = users.find((x) => x.id === data.rmId);
     if (!rmUser || rmUser.roleId !== 'RM' || rmUser.status !== 'Active') fail(400, { rmId: ['Select an active Relationship Manager.'] });
     const prev = i.rmId;

@@ -334,6 +334,10 @@ export function featureRoutes(u: User, m: string, url: string, data: any, params
   return NOT_HANDLED;
 }
 
+export function blockUnresolved(ids: string[]) {
+  if (ids.some((id) => inquiries.some((i) => i.id === id && customerMatch(i)))) fail(409, 'Resolve the customer match before assigning an RM.');
+}
+
 export const matchesClientNumber = (q: string | undefined, c: RawCustomer) => Boolean(q?.trim()) && has(q, c.clientNumber);
 
 function incoming(n: number, base: RawCustomer, changes: Partial<RawCustomer>) {

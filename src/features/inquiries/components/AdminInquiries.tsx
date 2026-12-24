@@ -50,6 +50,7 @@ import type { BulkMode } from './panels/BulkActionDialog';
 import { useRms } from '@/features/users/api';
 import { CustomerCell } from './shared';
 import MergeFlag from './MergeFlag';
+import { isAssignLocked } from '../merge';
 import { KpiCard, HighlightFrame } from '@/core/ui/common';
 import { fLakh } from '@/lib/formatters';
 import type { AdminTab, Inquiry, InquiryStatus, MoveTo, Priority, Source, InquiryListParams } from '@/lib/types';
@@ -110,7 +111,7 @@ export default function AdminInquiries() {
   const hl = useHighlight(!isFetching && !!data);
   const assignParam = sp.get('assign');
   React.useEffect(() => {
-    if (assignParam && data?.results.some((r) => r.id === assignParam && !r.rm)) {
+    if (assignParam && data?.results.some((r) => r.id === assignParam && !r.rm && !r.match)) {
       setAssignId(assignParam);
       setSelRm('');
       setSelPri('High');
@@ -129,6 +130,7 @@ export default function AdminInquiries() {
   // Assign / Reassign works on any open inquiry; Snooze and Mark as Lost are Nurture-only.
   const selectedRows = rows.filter((r) => selected.includes(r.id));
   const hasClosed = selectedRows.some((r) => r.status === 'Won' || r.status === 'Lost');
+  const hasLocked = selectedRows.some(isAssignLocked);
   const allNurture = selectedRows.length > 0 && selectedRows.every((r) => r.status === 'Nurture');
   React.useEffect(() => setSelected([]), [tab, dq, rm, priority, source, status, dates, paging.page]);
 
@@ -267,7 +269,7 @@ export default function AdminInquiries() {
                       <Button
                         size="small"
                         variant="outlined"
-                        disabled={hasClosed}
+                        disabled={hasClosed || hasLocked}
                         startIcon={<Iconify icon="mdi:account-switch-outline" width={16} />}
                         onClick={() => setBulk('reassign')}
                       >
@@ -283,8 +285,9 @@ export default function AdminInquiries() {
                           </Button>
                         </>
                       )}
+                      {hasLocked && <Typography variant="caption">Resolve the customer match before assigning. Untick those inquiries to continue.</Typography>}
                       {hasClosed && <Typography variant="caption">Won or closed inquiries can&apos;t be reassigned. Untick them to continue.</Typography>}
-                      {!allNurture && !hasClosed && <Typography variant="caption">Snooze and Mark as Lost are available when only Nurture inquiries are selected.</Typography>}
+                      {!allNurture && !hasClosed && !hasLocked && <Typography variant="caption">Snooze and Mark as Lost are available when only Nurture inquiries are selected.</Typography>}
                       <Button size="small" onClick={() => setSelected([])} sx={{ ml: 'auto !important' }}>
                         Clear
                       </Button>
@@ -350,7 +353,7 @@ export default function AdminInquiries() {
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       <Stack direction="row" spacing={1} alignItems="center">
-                        {!i.rm && canAssign && (
+                        {!i.rm && !i.match && canAssign && (
                           <Button
                             size="small"
                             variant="outlined"
@@ -370,7 +373,7 @@ export default function AdminInquiries() {
                       </Stack>
                     </TableCell>
                   </TableRow>
-                  {assignId === i.id && (
+                  {assignId === i.id && !isAssignLocked(i) && (
                     <TableRow>
                       <TableCell colSpan={11} sx={{ p: 0, bgcolor: '#E9F8EE', borderLeft: '4px solid #1E8E3E' }}>
                         <Stack direction="row" alignItems="flex-end" spacing={2.5} sx={{ p: 2 }}>
@@ -453,7 +456,7 @@ export default function AdminInquiries() {
         {menu &&
           !['Won', 'Lost'].includes(menu.inq.status) &&
           (canAssign || canEdit) && [
-            canAssign ? (
+            canAssign && !isAssignLocked(menu.inq) ? (
               <MenuItem
                 key="r"
                 onClick={() => {

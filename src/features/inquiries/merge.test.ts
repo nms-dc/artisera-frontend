@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canMerge, initialChoices, mergedValues, mismatchedFields, type MergeField } from './merge';
+import { canMerge, initialChoices, isAssignLocked, mergedValues, mismatchedFields, type MergeField } from './merge';
 
 const fields: MergeField[] = [
   { field: 'name', existing: 'Aishwarya', incoming: 'aishwarya ' },
@@ -11,6 +11,11 @@ const fields: MergeField[] = [
 describe('merge', () => {
   it('flags only the fields that did not match', () => {
     expect(mismatchedFields({ customerId: '1', customerCode: 'C1', matchedFields: ['name', 'email'] })).toEqual(['phone']);
+  });
+  it('locks assignment until the match is resolved', () => {
+    const match = { customerId: '1', customerCode: 'C1', matchedFields: ['email' as const] };
+    expect(isAssignLocked({ rm: null, match })).toBe(true);
+    expect(isAssignLocked({ rm: null, match: null })).toBe(false);
   });
   it('needs a choice for every real conflict', () => {
     const choices = initialChoices(fields);

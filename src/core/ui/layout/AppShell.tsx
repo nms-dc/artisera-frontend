@@ -19,7 +19,6 @@ import { useAuth } from '@/core/auth/useAuth';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
 import { useGetTodosQuery } from '@/features/todo/api';
 import { dueCount } from '@/features/todo/utils';
-import ReminderPopup from '@/features/todo/components/ReminderPopup';
 import { initials } from '@/lib/formatters';
 import { wasLoggedOut } from '@/core/auth/session';
 import type { PermissionAction, PermissionModule } from '@/lib/types';
@@ -202,7 +201,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           />
         </Box>
         <Box sx={{ flex: 1 }} />
-        <ReminderPopup />
         <NotificationBell />
         <Box onClick={(e) => setAnchor(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, cursor: 'pointer', color: '#fff' }}>
           <Avatar sx={{ width: 34, height: 34, bgcolor: tokens.blue, fontSize: 13, fontWeight: 700 }}>{initials(user.name)}</Avatar>

@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import { todayDay } from '@/lib/dates';
 import type { Todo, TodoKind } from './types';
 
@@ -31,17 +30,6 @@ export function bucketOf(t: Todo): Bucket {
   if (t.dueDate < today) return 'overdue';
   return t.dueDate === today ? 'today' : 'upcoming';
 }
-
-/** A personal reminder whose date and time have arrived. No time means from the start of the day. */
-export function isDue(t: Todo, now: Date) {
-  if (t.kind !== 'REMINDER' || t.done) return false;
-  const day = format(now, 'yyyy-MM-dd');
-  if (t.dueDate !== day) return t.dueDate < day;
-  return !t.dueTime || t.dueTime <= format(now, 'HH:mm');
-}
-
-/** Changes when the reminder is rescheduled, so it pops up again. */
-export const popupKey = (t: Todo) => `${t.id}|${t.dueDate}|${t.dueTime ?? ''}`;
 
 /** Open items that need attention now; shown as the sidebar badge. */
 export const dueCount = (todos?: Todo[]) => (todos ?? []).filter((t) => ['overdue', 'today'].includes(bucketOf(t))).length;
