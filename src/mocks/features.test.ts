@@ -42,17 +42,16 @@ describe('mock features', () => {
     as('u-aishvarya');
     const list = await call('GET', '/crm/inquiries/', undefined, { tab: 'unassigned', pageSize: 100 });
     const byId = (id: string) => list.results.find((i: any) => i.id === id);
-    expect(byId('inq-mail-1').match.matchedFields).toEqual(['name', 'phone', 'email']);
+    expect(byId('inq-mail-1').match).toBeNull();
+    expect(byId('inq-mail-1').customer.id).toBe('c2');
     expect(byId('inq-mail-2').match.matchedFields).toEqual(['name', 'email']);
     await expect(call('POST', '/crm/inquiries/inq-mail-2/assign/', { rmId: 'u-priya', priority: 'High' })).rejects.toMatchObject({ response: { status: 409 } });
-    await call('POST', '/crm/inquiries/inq-mail-1/assign/', { rmId: 'u-priya', priority: 'High' });
-    expect((await call('GET', '/crm/inquiries/inq-mail-1/')).match.matchedFields).toHaveLength(3);
     const preview = await call('GET', '/crm/inquiries/inq-mail-2/merge-preview/');
     await call('POST', '/crm/inquiries/inq-mail-2/merge/', { customerId: preview.customer.id, values: { location: 'Hosur' } });
     const page = await call('GET', `/crm/customers/${preview.customer.id}/history/changes/`, undefined, {});
     expect(page.results[0].note).toBe('Merged from INQ-09002');
-    await call('POST', '/crm/inquiries/inq-mail-1/keep-separate/', { customerId: 'c2' });
-    expect((await call('GET', '/crm/inquiries/inq-mail-1/')).match).toBeNull();
+    await call('POST', '/crm/inquiries/inq-mail-3/keep-separate/', { customerId: 'c4' });
+    expect((await call('GET', '/crm/inquiries/inq-mail-3/')).match).toBeNull();
   });
 
   it('serves A numbers and finds customers by them', async () => {

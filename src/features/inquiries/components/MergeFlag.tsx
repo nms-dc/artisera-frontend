@@ -13,19 +13,18 @@ import MergeDialog from './MergeDialog';
 export default function MergeFlag({ inquiry, canMerge }: { inquiry: Inquiry; canMerge: boolean }) {
   const [open, setOpen] = React.useState(false);
   const match = inquiry.match;
-  if (!match) return null;
-  const mismatch = mismatchedFields(match);
-  const clean = mismatch.length === 0;
+  const mismatch = match ? mismatchedFields(match) : [];
+  if (!match || mismatch.length === 0) return null;
 
   return (
     <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.75, flexWrap: 'wrap', rowGap: 0.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 0.75, py: 0.25, borderRadius: 1, fontSize: 11, fontWeight: 700, bgcolor: clean ? '#E9F8EE' : '#FFF4E0', color: clean ? '#14732F' : '#B45309' }}>
-        <Iconify icon={clean ? 'mdi:check-circle-outline' : 'mdi:alert-outline'} width={14} />
-        {clean ? `Matches ${match.customerCode}` : `${match.customerCode}: ${mismatch.map((f) => fieldLabel(f).toLowerCase()).join(', ')} differs`}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 0.75, py: 0.25, borderRadius: 1, fontSize: 11, fontWeight: 700, bgcolor: '#FFF4E0', color: '#B45309' }}>
+        <Iconify icon="mdi:alert-outline" width={14} />
+        {`${match.customerCode}: ${mismatch.map((f) => fieldLabel(f).toLowerCase()).join(', ')} differs`}
       </Box>
       {canMerge && (
         <Button size="small" variant="outlined" startIcon={<Iconify icon="mdi:call-merge" width={16} />} onClick={() => setOpen(true)}>
-          {clean ? 'Merge' : 'Review'}
+          Review
         </Button>
       )}
       {open && <MergeDialog inquiryId={inquiry.id} inquiryCode={inquiry.code} onClose={() => setOpen(false)} />}

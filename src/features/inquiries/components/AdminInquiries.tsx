@@ -329,7 +329,7 @@ export default function AdminInquiries() {
                     </TableCell>
                     <TableCell>
                       <CustomerCell c={i.customer} link />
-                      <MergeFlag inquiry={i} canMerge={can('customers', 'edit')} />
+                      {!i.rm && <MergeFlag inquiry={i} canMerge={can('customers', 'edit')} />}
                     </TableCell>
                     <TableCell sx={{ maxWidth: 190 }}>{i.requirement}</TableCell>
                     <TableCell>{fNum(i.value)}</TableCell>

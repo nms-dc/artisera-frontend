@@ -92,7 +92,7 @@ export function syncCustomers(actorId: string, noteFor?: { customerId: string; n
 }
 
 export function customerMatch(i: RawInquiry): CustomerMatch | null {
-  if (!open(i)) return null;
+  if (i.rmId || !open(i)) return null;
   const own = customerById(i.customerId);
   if (!own) return null;
   const found = customers
@@ -110,6 +110,21 @@ export function customerMatch(i: RawInquiry): CustomerMatch | null {
 }
 
 const MERGE_FIELDS = ['name', 'phone', 'email', 'altPhone', 'address1', 'address2', 'location', 'state', 'pin', 'country'] as const;
+
+function absorb(inquiry: RawInquiry, target: RawCustomer, actorId: string, note: string) {
+  const source = customerById(inquiry.customerId)!;
+  target.clientNumber = target.clientNumber || source.clientNumber;
+  inquiries.filter((i) => i.customerId === source.id).forEach((i) => (i.customerId = target.id));
+  if (!sales.some((s) => s.customerId === source.id)) customers.splice(customers.indexOf(source), 1);
+  syncCustomers(actorId, { customerId: target.id, note });
+}
+
+function mergeFullMatches(actorId: string) {
+  inquiries.forEach((i) => {
+    const found = customerMatch(i);
+    if (found?.matchedFields.length === 3) absorb(i, customerById(found.customerId)!, actorId, `Auto-merged from ${i.code}`);
+  });
+}
 
 function mergeContext(u: User, inquiryId: string) {
   need(u, 'customers', 'edit');
@@ -319,10 +334,7 @@ export function featureRoutes(u: User, m: string, url: string, data: any, params
     MERGE_FIELDS.forEach((field) => {
       if (values[field] !== undefined) target[field] = values[field]!;
     });
-    target.clientNumber = target.clientNumber || source.clientNumber;
-    inquiries.filter((i) => i.customerId === source.id).forEach((i) => (i.customerId = target.id));
-    if (!sales.some((s) => s.customerId === source.id)) customers.splice(customers.indexOf(source), 1);
-    syncCustomers(u.id, { customerId: target.id, note: `Merged from ${inquiry.code}` });
+    absorb(inquiry, target, u.id, `Merged from ${inquiry.code}`);
     return {};
   }
   if ((p = match(url, '/crm/inquiries/:id/keep-separate')) && m === 'POST') {
@@ -335,8 +347,7 @@ export function featureRoutes(u: User, m: string, url: string, data: any, params
 }
 
 export function blockUnresolved(ids: string[]) {
-  const locked = (i: RawInquiry) => !i.rmId && (customerMatch(i)?.matchedFields.length ?? 3) < 3;
-  if (ids.some((id) => inquiries.some((i) => i.id === id && locked(i)))) fail(409, 'Resolve the customer match before assigning an RM.');
+  if (ids.some((id) => inquiries.some((i) => i.id === id && customerMatch(i)))) fail(409, 'Resolve the customer match before assigning an RM.');
 }
 
 export const matchesClientNumber = (q: string | undefined, c: RawCustomer) => Boolean(q?.trim()) && has(q, c.clientNumber);
@@ -373,7 +384,9 @@ function seedDemo() {
 
   incoming(1, customers[1]!, {});
   incoming(2, customers[2]!, { phone: '+91 90000 12345', location: 'Hosur', state: 'Tamil Nadu' });
+  incoming(3, customers[3]!, { email: 'new.address@example.com' });
   syncCustomers(admin.id);
+  mergeFullMatches(admin.id);
 
   const demo = (userId: string, title: string, offset: number, linkType: TodoLinkType | null, linkId: string | null) =>
     reminders.push({ id: uuid(), userId, title, dueDate: day(addDays(new Date(), offset)), dueTime: null, priority: 'Normal', note: null, linkType, linkId, done: false });

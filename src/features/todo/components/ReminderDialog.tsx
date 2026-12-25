@@ -101,7 +101,7 @@ export default function ReminderDialog({ reminder, preset, linkTypes, onClose }:
                 setSearch('');
               }}
             >
-              <MenuItem value="">Nothing</MenuItem>
+              <MenuItem value="">Custom</MenuItem>
               {linkTypes.map((t) => (
                 <MenuItem key={t} value={t}>
                   {LINK_LABEL[t]}
