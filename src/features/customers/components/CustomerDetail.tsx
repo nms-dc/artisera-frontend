@@ -16,6 +16,7 @@ import TableCell from '@mui/material/TableCell';
 import CircularProgress from '@mui/material/CircularProgress';
 import { PageHeader, Panel, Pill, TabsUnderline, tableWrap, HighlightFrame } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import RemindMeButton from '@/features/todo/components/RemindMeButton';
 import { tokens } from '@/core/theme/palette';
 import { fDate, fINR, fNum, initials } from '@/lib/formatters';
 import { useAuth } from '@/core/auth/useAuth';
@@ -23,6 +24,7 @@ import { useGetCustomerActivitiesQuery, useGetCustomerQuery, useGetCustomerSales
 import { useGetInquiriesQuery } from '@/features/inquiries/api';
 import { Timeline } from '@/features/inquiries/components/InquiryView';
 import { errorMessage } from '@/core/api/errors';
+import AuditTrail from './AuditTrail';
 
 const Info = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <Stack direction="row" sx={{ py: 0.6 }}>
@@ -60,11 +62,14 @@ export default function CustomerDetail({ id }: { id: string }) {
           </Stack>
         }
         actions={
-          can('customers', 'edit') ? (
-            <Button variant="contained" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/customers/${id}/edit`)}>
-              Edit Customer
-            </Button>
-          ) : undefined
+          <Stack direction="row" spacing={1}>
+            <RemindMeButton type="customer" id={c.id} label={c.name} />
+            {can('customers', 'edit') && (
+              <Button variant="contained" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/customers/${id}/edit`)}>
+                Edit Customer
+              </Button>
+            )}
+          </Stack>
         }
       />
       <Panel sx={{ mb: 2 }}>
@@ -76,6 +81,7 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Typography variant="h5">{c.name}</Typography>
               <Box sx={{ px: 1.25, py: 0.3, bgcolor: '#E5E9F2', borderRadius: 1, fontSize: 12, fontWeight: 600 }}>{c.source}</Box>
+              {c.clientNumber && <Box sx={{ px: 1.25, py: 0.3, bgcolor: '#E9F8EE', color: '#14732F', borderRadius: 1, fontSize: 12, fontWeight: 700 }}>{c.clientNumber}</Box>}
             </Stack>
             <Box sx={{ my: 0.75 }}>
               <Pill label={c.customerType} />
@@ -84,6 +90,12 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Typography variant="body2">✉ {c.email ?? '—'}</Typography>
           </Box>
           <Stack direction="row" spacing={2}>
+            <Box sx={{ p: 2, minWidth: 180, bgcolor: '#EAF2FF', borderRadius: 2 }}>
+              <Typography variant="body2" sx={{ color: tokens.ink }}>
+                Total Value
+              </Typography>
+              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.totalValue)}</Typography>
+            </Box>
             <Box sx={{ p: 2, minWidth: 160, bgcolor: '#EAF2FF', borderRadius: 2 }}>
               <Typography variant="body2" sx={{ color: tokens.ink }}>
                 Total Inquiries
@@ -95,9 +107,9 @@ export default function CustomerDetail({ id }: { id: string }) {
             </Box>
             <Box sx={{ p: 2, minWidth: 180, bgcolor: '#EAF2FF', borderRadius: 2 }}>
               <Typography variant="body2" sx={{ color: tokens.ink }}>
-                Total Value
+                LTV
               </Typography>
-              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.totalValue)}</Typography>
+              <Typography sx={{ fontSize: 24, fontWeight: 800, color: tokens.ink }}>{fINR(c.ltv ?? 0)}</Typography>
             </Box>
           </Stack>
         </Stack>
@@ -113,6 +125,7 @@ export default function CustomerDetail({ id }: { id: string }) {
           { value: 'followups', label: `Follow-ups (${followups.length})` },
           { value: 'sales', label: `Previous Sales Records (${sales.length})` },
           { value: 'invoices', label: 'Invoices' },
+          { value: 'audit', label: 'Audit Trail' },
         ]}
       />
 
@@ -122,6 +135,7 @@ export default function CustomerDetail({ id }: { id: string }) {
             <Grid item xs={12} md={6}>
               <Panel title="Customer Information" sx={{ height: '100%' }}>
                 <Info label="Customer ID">{c.code}</Info>
+                <Info label="A Number">{c.clientNumber ?? '—'}</Info>
                 <Info label="Customer Type">
                   <Pill label={c.customerType} />
                 </Info>
@@ -245,6 +259,7 @@ export default function CustomerDetail({ id }: { id: string }) {
           </Table>
         </Box>
       )}
+      {tab === 'audit' && <AuditTrail customerId={id} />}
       {tab === 'invoices' && (
         <Panel>
           <Stack alignItems="center" spacing={1} sx={{ py: 4, textAlign: 'center' }}>

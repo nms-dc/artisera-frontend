@@ -10,6 +10,7 @@ import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import { PageHeader, Panel, Pill, RepeatTag, TabsUnderline, HighlightFrame } from '@/core/ui/common';
 import Iconify from '@/core/ui/Iconify';
+import RemindMeButton from '@/features/todo/components/RemindMeButton';
 import { tokens } from '@/core/theme/palette';
 import { useAuth } from '@/core/auth/useAuth';
 import { useSnackbar } from 'notistack';
@@ -137,11 +138,14 @@ export default function InquiryView({ id }: { id: string }) {
         crumbs={[{ label: 'Inquiries', href: '/inquiries' }, { label: inq.code }]}
         title="Inquiry Details & Full History"
         actions={
-          can('inquiries', 'edit') ? (
-            <Button variant="outlined" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/inquiries/${id}/edit`)}>
-              Edit Inquiry
-            </Button>
-          ) : undefined
+          <Stack direction="row" spacing={1}>
+            <RemindMeButton type="inquiry" id={inq.id} label={inq.code} />
+            {can('inquiries', 'edit') && (
+              <Button variant="outlined" startIcon={<Iconify icon="mdi:pencil" width={18} />} onClick={() => router.push(`/inquiries/${id}/edit`)}>
+                Edit Inquiry
+              </Button>
+            )}
+          </Stack>
         }
       />
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 0.5 }}>
@@ -167,6 +171,7 @@ export default function InquiryView({ id }: { id: string }) {
               sx={{ height: '100%' }}
             >
               <Row label="Name">{c.name}</Row>
+              <Row label="A Number">{c.clientNumber ?? '—'}</Row>
               <Row label="Phone">{c.phone}</Row>
               <Row label="Email">{c.email ?? '—'}</Row>
               <Row label="Location">{[c.location, c.state].filter(Boolean).join(', ') || '—'}</Row>

@@ -111,7 +111,7 @@ function serSale(s: RawSale): Sale {
     id: s.id,
     saleNumber: sum.saleNumber,
     inquiry: { id: inq.id, code: inq.code },
-    customer: { id: c.id, code: c.code, name: c.name, phone: c.phone, email: c.email ?? null, location: c.location ?? null, state: c.state ?? null },
+    customer: { id: c.id, code: c.code, clientNumber: c.clientNumber ?? null, name: c.name, phone: c.phone, email: c.email ?? null, location: c.location ?? null, state: c.state ?? null },
     rm: summary(s.rmId),
     emailConfirmed: Boolean(s.rmNotifiedAt),
     saleDate: s.saleDate,
@@ -153,7 +153,7 @@ function serOrderRow(o: RawOrder): OrderRow {
     orderNumber: orderNumber(o),
     saleId: s.id,
     saleNumber: saleNumber(s),
-    customer: { id: c.id, name: c.name },
+    customer: { id: c.id, name: c.name, clientNumber: c.clientNumber ?? null },
     rm: summary(s.rmId),
     orderDate: o.createdAt,
     totalProducts: orderProducts(o).length,
@@ -305,7 +305,7 @@ const notifyOrder = (o: RawOrder, actor: User, type: 'ORDER_CREATED' | 'ORDER_SH
 
 function saleMatches(s: RawSale, params: Params) {
   const c = customerOf(s);
-  const text = has(params.q, saleNumber(s), inquiryOf(s).code, c.name) || productsOf(s.id).some((p) => has(params.q, p.name, artists.find((a) => a.id === p.artistId)?.name));
+  const text = has(params.q, saleNumber(s), inquiryOf(s).code, c.name, c.clientNumber) || productsOf(s.id).some((p) => has(params.q, p.name, artists.find((a) => a.id === p.artistId)?.name));
   if (!text || !inRange(s.saleDate, params) || (params.customerId && s.customerId !== params.customerId)) return false;
   const os = ordersOf(s.id);
   if (params.orderStatus === 'none' && os.length) return false;
@@ -337,7 +337,7 @@ const filteredOrders = (u: User, params: Params) =>
         inRange(o.createdAt, params) &&
         (!params.status || orderStatus(o) === params.status) &&
         (!params.customerId || s.customerId === params.customerId) &&
-        has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name, ...orderProducts(o).map((p) => p.name))
+        has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name, customerOf(s).clientNumber, ...orderProducts(o).map((p) => p.name))
       );
     }),
     (o) => o.createdAt,
@@ -352,7 +352,7 @@ const filteredShipments = (params: Params) =>
         inRange(o.actualDispatchDate!, params) &&
         (!params.courier || o.courier === params.courier) &&
         (!params.status || (o.shipmentStatus ?? 'In Transit') === params.status) &&
-        has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name, o.courier, o.waybill)
+        has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name, customerOf(s).clientNumber, o.courier, o.waybill)
       );
     }),
     (o) => o.actualDispatchDate ?? '',
@@ -364,7 +364,7 @@ const filteredCertificates = (params: Params) =>
       const s = saleOf(o.saleId)!;
       const shownOn = certificateDate(o);
       const dateOk = !(params.from || params.to) || (shownOn !== null && inRange(shownOn, params));
-      return dateOk && (!params.customerId || s.customerId === params.customerId) && has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name);
+      return dateOk && (!params.customerId || s.customerId === params.customerId) && has(params.q, orderNumber(o), saleNumber(s), customerOf(s).name, customerOf(s).clientNumber);
     }),
     (o) => o.createdAt,
     -1,

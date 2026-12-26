@@ -118,6 +118,7 @@ export default function CustomersList() {
                   <NextLink href={`/customers/${c.id}`} style={{ color: tokens.blue, textDecoration: 'none' }}>
                     {c.code}
                   </NextLink>
+                  {c.clientNumber && <div style={{ fontSize: 12, fontWeight: 700 }}>{c.clientNumber}</div>}
                 </TableCell>
                 <TableCell sx={{ fontWeight: 600, color: tokens.ink }}>{c.name}</TableCell>
                 <TableCell>

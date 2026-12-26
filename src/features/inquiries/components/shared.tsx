@@ -18,6 +18,12 @@ export function CustomerCell({ c, link }: { c?: CustomerSummary | null; link?: b
         <b style={{ color: tokens.ink }}>{c?.name ?? '—'}</b>
       )}
       <br />
+      {c?.clientNumber && (
+        <>
+          <span style={{ fontSize: 12, fontWeight: 700 }}>{c.clientNumber}</span>
+          <br />
+        </>
+      )}
       <span style={{ fontSize: 12 }}>{c?.phone}</span>
       {c?.customerType && (
         <Box sx={{ mt: 0.25 }}>

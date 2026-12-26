@@ -25,6 +25,7 @@ import {
 } from './helpers';
 import { activities, artists, categories, customers, inquiries, roles, sales, subcategories, users } from './seed';
 import { NOT_HANDLED, createSaleFromInquiry, galleryRoutes, serSaleSummary } from './gallery';
+import { blockUnresolved, customerMatch, featureRoutes, matchesClientNumber, nextCustomerCode, reminderNotifications, syncCustomers } from './features';
 import type { RawCustomer, RawInquiry, RawUser } from './db';
 import type {
   AdminDashboard,
@@ -73,6 +74,8 @@ function serCustomer(c: RawCustomer): Customer {
   return {
     id: c.id,
     code: c.code,
+    clientNumber: c.clientNumber ?? null,
+    ltv: c.ltv ?? null,
     name: c.name,
     phone: c.phone,
     altPhone: c.altPhone ?? null,
@@ -112,9 +115,11 @@ function serInquiry(i: RawInquiry): Inquiry {
   return {
     id: i.id,
     code: i.code,
+    match: customerMatch(i),
     customer: {
       id: c.id,
       code: c.code,
+      clientNumber: c.clientNumber ?? null,
       name: c.name,
       phone: c.phone,
       email: c.email ?? null,
@@ -216,7 +221,7 @@ function listInquiries(u: User, p: Record<string, any>) {
   if (p.q)
     rows = rows.filter((i) => {
       const c = customers.find((x) => x.id === i.customerId)!;
-      return has(p.q, i.code, c.name, c.phone, c.email, i.requirement);
+      return has(p.q, i.code, c.name, c.phone, c.email, i.requirement) || matchesClientNumber(p.q, c);
     });
   if (isAdmin(u) && p.rmId) rows = rows.filter((i) => i.rmId === p.rmId);
   if (p.customerId) rows = rows.filter((i) => i.customerId === p.customerId);
@@ -310,6 +315,7 @@ function buildNotifications(u: User): AppNotification[] {
         else if (dueByToday(i)) push('FOLLOWUP_DUE', i, 'Follow-up due today', `${i.code} is due at ${format(d, 'hh:mm a')}.`, i.nextFollowUp!, tabOfStatus(i.status));
       });
   }
+  out.push(...reminderNotifications(u));
   return sortBy(out, (n) => n.createdAt, -1).slice(0, 30);
 }
 
@@ -360,7 +366,12 @@ function reportRows(u: User, p: Record<string, any>) {
   });
 }
 
-export async function mockDispatch({ url, method, data, params = {} }: Req): Promise<any> {
+export async function mockDispatch(req: Req): Promise<any> {
+  const result = await dispatch(req);
+  if (req.method.toUpperCase() !== 'GET' && !req.url.includes('/account/')) syncCustomers(me().id);
+  return result;
+}
+async function dispatch({ url, method, data, params = {} }: Req): Promise<any> {
   await delay();
   const m = method.toUpperCase();
   url = url.replace(/^\/v1/, '');
@@ -386,6 +397,9 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
   if (match(url, '/account/auth/me') && m === 'GET') return me();
 
   const u = me();
+
+  const feature = featureRoutes(u, m, url, data, params);
+  if (feature !== NOT_HANDLED) return feature;
 
   const handled = await galleryRoutes(u, m, url, data, params);
   if (handled !== NOT_HANDLED) return handled;
@@ -494,6 +508,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     if (nurtureOnly && targets.some((i) => i!.status !== 'Nurture')) fail(409, 'Bulk actions apply to Nurture inquiries only.');
     if (!nurtureOnly && targets.some((i) => i!.status === 'Won' || i!.status === 'Lost')) fail(409, 'Won or closed inquiries cannot be reassigned.');
     if (rmReassign && targets.some((i) => i!.rmId !== u.id)) fail(403, 'You can only reassign your own inquiries.');
+    if (data.action === 'reassign') blockUnresolved(ids);
     // All rows are validated above, so the change is all-or-nothing.
     (targets as RawInquiry[]).forEach((i) => {
       if (data.action === 'reassign' && rmUser) {
@@ -581,6 +596,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
   }
   if ((p = match(url, '/crm/inquiries/:id')) && m === 'GET') return serInquiry(getInquiry(u, p.id));
   if ((p = match(url, '/crm/inquiries/:id')) && m === 'PATCH') {
+    if (data.rmId) blockUnresolved([p.id]);
     need(u, 'inquiries', 'edit');
     const i = getInquiry(u, p.id);
     if (data.value !== undefined && !(Number(data.value) > 0)) fail(400, { value: ['Must be greater than 0.'] });
@@ -618,6 +634,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     needFields(data, ['rmId', 'priority']);
     const i = getInquiry(u, p.id);
     if (!isOpen(i)) fail(409, 'Closed inquiries cannot be reassigned.');
+    blockUnresolved([i.id]);
     const rmUser = users.find((x) => x.id === data.rmId);
     if (!rmUser || rmUser.roleId !== 'RM' || rmUser.status !== 'Active') fail(400, { rmId: ['Select an active Relationship Manager.'] });
     const prev = i.rmId;
@@ -741,7 +758,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
     need(u, 'customers', 'view');
     let rows = customers.filter(
       (c) =>
-        has(params.q, c.name, c.phone, c.email, c.code) &&
+        (has(params.q, c.name, c.phone, c.email, c.code) || matchesClientNumber(params.q, c)) &&
         (!params.location || c.location === params.location) &&
         (!params.rmId || c.rmId === params.rmId) &&
         (!params.status || c.status === params.status),
@@ -767,7 +784,7 @@ export async function mockDispatch({ url, method, data, params = {} }: Req): Pro
       source: 'Other',
       ...rest,
       id: uuid(),
-      code: nextCode('CUST', 4, customers),
+      code: nextCustomerCode(),
       customerSince: rest.customerType === 'Client' ? nowIso() : null,
       rmId: rmId ?? null,
       createdAt: nowIso(),

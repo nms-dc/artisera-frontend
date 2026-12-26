@@ -24,6 +24,7 @@ import { useArtistOptions, useCategoryOptions, useSubcategoryOptions } from '@/f
 import AmountField from '@/core/ui/AmountField';
 import { changedFields } from '@/lib/diff';
 import type { InquiryInput, Priority, Source } from '@/lib/types';
+import { isAssignLocked } from '../merge';
 
 const makeSchema = (rmRequired: boolean) =>
   Yup.object({
@@ -87,6 +88,7 @@ export default function InquiryEdit({ id }: { id: string }) {
   const { data: inq } = useGetInquiryQuery(id);
   const { can } = useAuth();
   const canAssign = can('inquiries', 'assignRm');
+  const canPickRm = canAssign && !(inq && isAssignLocked(inq));
   const rms = useRms();
   const [categoryId, setCategoryId] = React.useState<string | undefined>();
   const cats = useCategoryOptions();
@@ -109,7 +111,7 @@ export default function InquiryEdit({ id }: { id: string }) {
       expectedTimeline: inq?.expectedTimeline ?? '',
       notes: inq?.notes ?? '',
     },
-    validationSchema: makeSchema(canAssign),
+    validationSchema: makeSchema(canPickRm),
     onSubmit: async (v, { setErrors }) => {
       const changes = toChanges(changedFields<FormValues>(v, f.initialValues), v, canAssign);
       if (Object.keys(changes).length === 0) {
@@ -256,7 +258,7 @@ export default function InquiryEdit({ id }: { id: string }) {
             </Grid>
             <Grid item xs={12} md={6}>
               <Grid container spacing={2}>
-                {canAssign && (
+                {canPickRm && (
                   <Grid item xs={12} sm={6}>
                     {sel(
                       'rmId',
@@ -266,7 +268,7 @@ export default function InquiryEdit({ id }: { id: string }) {
                     )}
                   </Grid>
                 )}
-                <Grid item xs={12} sm={canAssign ? 6 : 12}>
+                <Grid item xs={12} sm={canPickRm ? 6 : 12}>
                   <FieldLabel label="Status" required>
                     <TextField disabled value={inq.status} />
                   </FieldLabel>

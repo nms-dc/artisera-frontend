@@ -36,6 +36,7 @@ const ICON: Record<NotificationType, { icon: string; color: string }> = {
   CERTIFICATE_DUE: { icon: 'mdi:file-clock-outline', color: '#D32F2F' },
   ORDER_CREATED: { icon: 'mdi:clipboard-list-outline', color: '#F59E0B' },
   ORDER_DELIVERED: { icon: 'mdi:check-circle-outline', color: '#1E8E3E' },
+  REMINDER: { icon: 'mdi:bell-ring-outline', color: '#F59E0B' },
 };
 
 const SALE_EVENTS: NotificationType[] = ['ORDER_CREATED', 'ORDER_SHIPPED', 'ORDER_DELIVERED', 'CERTIFICATE_SENT'];
@@ -45,7 +46,7 @@ export function notificationHref(n: AppNotification, isAdmin: boolean): string {
   if (n.orderId) return `/orders/${n.orderId}?highlight=order`;
   if (n.saleId) return `/sales/${n.saleId}?highlight=sale-card`;
   if (n.customerId) return `/customers/${n.customerId}?highlight=customer`;
-  if (!id) return '/dashboard';
+  if (!id) return n.type === 'REMINDER' ? '/todo' : '/dashboard';
   if (SALE_EVENTS.includes(n.type)) return `/inquiries/${id}?highlight=sale`;
   if (n.type === 'UNASSIGNED_INQUIRY') return `/inquiries?tab=unassigned&highlight=${id}&assign=${id}`;
   if (!isAdmin && n.tab) return `/inquiries?tab=${n.tab}&highlight=${id}&open=${id}`;

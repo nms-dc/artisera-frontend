@@ -17,6 +17,7 @@ export type UserSummary = { id: string; name: string };
 export type CustomerSummary = {
   id: string;
   code: string;
+  clientNumber?: string | null;
   name: string;
   phone: string;
   email?: string | null;
@@ -47,10 +48,11 @@ export type Customer = CustomerSummary & {
   openInquiries: number;
   wonInquiries: number;
   totalValue: number;
+  ltv?: number | null;
   lastActivityAt: string | null;
 };
 export type CustomerInput = Partial<
-  Pick<Customer, 'name' | 'phone' | 'altPhone' | 'email' | 'location' | 'state' | 'address1' | 'address2' | 'pin' | 'country' | 'status' | 'source' | 'notes'>
+  Pick<Customer, 'name' | 'phone' | 'altPhone' | 'email' | 'location' | 'state' | 'address1' | 'address2' | 'pin' | 'country' | 'status' | 'source' | 'notes' | 'ltv'>
 > & { rmId?: string | null; customerType?: CustomerTypeInput };
 export type CustomerSale = SaleSummary & { inquiry: { id: string; code: string } };
 
@@ -69,7 +71,10 @@ export type RoleInput = Partial<Pick<RoleRecord, 'name' | 'description' | 'statu
 export type UserRecord = { id: string; name: string; email: string; phone: string; roleId: string; roleName: string; status: ActiveStatus; notes?: string | null };
 export type UserInput = Partial<Pick<UserRecord, 'name' | 'email' | 'phone' | 'roleId' | 'status' | 'notes'>>;
 
+export type MatchField = 'name' | 'phone' | 'email';
+export type CustomerMatch = { customerId: string; customerCode: string; matchedFields: MatchField[] };
 export type Inquiry = {
+  match?: CustomerMatch | null;
   id: string;
   code: string;
   customer: CustomerSummary;
@@ -222,7 +227,8 @@ export type NotificationType =
   | 'ORDER_DELIVERED'
   | 'CERTIFICATE_SENT'
   | 'CERTIFICATE_DUE'
-  | 'SALE_EMAIL_SENT';
+  | 'SALE_EMAIL_SENT'
+  | 'REMINDER';
 export type AppNotification = {
   id: string;
   type: NotificationType;
@@ -328,7 +334,7 @@ export type OrderRow = {
   orderNumber: string;
   saleId: string;
   saleNumber: string;
-  customer: { id: string; name: string };
+  customer: { id: string; name: string; clientNumber?: string | null };
   rm: UserSummary | null;
   orderDate: string;
   totalProducts: number;
