@@ -95,6 +95,8 @@ export default function ReminderDialog({ reminder, preset, linkTypes, onClose }:
               label="Link to"
               value={type}
               sx={{ minWidth: 150 }}
+              SelectProps={{ displayEmpty: true }}
+              InputLabelProps={{ shrink: true }}
               onChange={(e) => {
                 setType(e.target.value as TodoLinkType | '');
                 setRecord(null);
