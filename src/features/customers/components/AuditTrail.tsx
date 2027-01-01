@@ -32,7 +32,7 @@ const Who = ({ by, at, verb }: { by: AuditUser; at: string; verb: string }) => (
   </Stack>
 );
 
-const Old = ({ children }: { children: React.ReactNode }) => <Box component="span" sx={{ px: 0.75, borderRadius: 1, bgcolor: '#FFECEC', color: '#C62828', textDecoration: 'line-through', overflowWrap: 'anywhere' }}>{children}</Box>;
+const Old = ({ children }: { children: React.ReactNode }) => <Box component="span" sx={{ px: 0.75, borderRadius: 1, bgcolor: '#FFECEC', color: '#C62828', textDecoration: children === '—' ? 'none' : 'line-through', overflowWrap: 'anywhere' }}>{children}</Box>;
 const New = ({ children }: { children: React.ReactNode }) => <Box component="span" sx={{ px: 0.75, borderRadius: 1, bgcolor: '#E9F8EE', color: '#14732F', fontWeight: 700, overflowWrap: 'anywhere' }}>{children}</Box>;
 const Arrow = () => <Iconify icon="mdi:arrow-right" width={16} sx={{ color: tokens.muted }} />;
 
